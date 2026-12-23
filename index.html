@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="圓圓一鍵" />
+  <meta name="theme-color" content="#F4F6FA" />
+  <title>圓圓小姐・一鍵落單 v2.1</title>
+  <style>
+    :root {
+      --bg-base: #EEF2F7;
+      --glass-surface: rgba(255, 255, 255, 0.74);
+      --glass-surface-strong: rgba(255, 255, 255, 0.92);
+      --glass-border: rgba(255, 255, 255, 0.84);
+      --glass-shadow: 0 14px 36px rgba(15, 23, 42, 0.09), 0 2px 8px rgba(15, 23, 42, 0.04);
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-blue: #007AFF;
+      --accent-orange: #F97316;
+      --accent-orange-deep: #EA580C;
+      --accent-green: #10B981;
+      --accent-red: #EF4444;
+      --hairline: rgba(15, 23, 42, 0.08);
+      --radius-card: 24px;
+      --radius-pill: 999px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(251, 146, 60, 0.22), transparent 44%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.22), transparent 48%),
+        radial-gradient(circle at 50% 92%, rgba(253, 186, 116, 0.20), transparent 50%),
+        var(--bg-base);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang HK", "Noto Sans TC", sans-serif;
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(env(safe-area-inset-top, 14px) + 12px) 16px calc(env(safe-area-inset-bottom, 18px) + 150px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px;
+    }
+    .brand-cluster { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #FDBA74, #F97316);
+      display: grid;
+      place-items: center;
+      font-size: 21px;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.26), inset 0 1px 1px rgba(255,255,255,0.65);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 17.5px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; display: flex; align-items: center; gap: 5px; }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #34C759;
+      box-shadow: 0 0 0 3px rgba(52, 199, 89, 0.2); display: inline-block;
+    }
+    .top-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .utensil-chip {
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .utensil-chip.on {
+      background: rgba(249, 115, 22, 0.14);
+      border-color: rgba(249, 115, 22, 0.35);
+      color: var(--accent-orange-deep);
+    }
+    .glass-icon-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-surface);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      display: grid; place-items: center;
+      color: var(--text-primary); cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .glass-icon-btn:active, .utensil-chip:active { transform: scale(0.94); }
+
+    /* Liquid Glass Card */
+    .glass-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--glass-shadow);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .glass-card::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit;
+      background: linear-gradient(180deg, rgba(255,255,255,0.52) 0%, rgba(255,255,255,0) 38%);
+      pointer-events: none;
+    }
+
+    .card-eyebrow {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px;
+    }
+    .badge-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      font-size: 11.5px; font-weight: 650;
+      background: rgba(249, 115, 22, 0.12); color: var(--accent-orange-deep);
+    }
+    .badge-pill.blue { background: rgba(0, 122, 255, 0.11); color: #0066D6; }
+    .badge-lock {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.05); padding: 4px 9px; border-radius: var(--radius-pill);
+    }
+    .del-fav-btn {
+      border: none; background: rgba(15, 23, 42, 0.06); color: var(--text-muted);
+      width: 24px; height: 24px; border-radius: 50%; font-size: 12px;
+      cursor: pointer; display: grid; place-items: center;
+    }
+
+    /* Favorite Card Content */
+    .fav-list { display: flex; flex-direction: column; gap: 13px; }
+    .drink-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .drink-name { font-size: 19px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
+    .drink-sub { font-size: 12px; color: var(--text-secondary); margin-top: 3px; }
+    .price-block { text-align: right; flex-shrink: 0; }
+    .price-total { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+    .price-unit { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+    .mod-tag {
+      font-size: 12px; font-weight: 600; color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      padding: 4px 10px; border-radius: 10px;
+    }
+    .mod-tag.accent { color: var(--accent-orange-deep); border-color: rgba(249, 115, 22, 0.25); background: rgba(255, 247, 237, 0.9); }
+
+    /* Card Action Row: Stepper + One-Click + Add to Tray */
+    .fav-controls {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .qty-stepper {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      border-radius: 14px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .step-btn {
+      width: 30px; height: 30px; border-radius: 10px; border: none;
+      background: rgba(15, 23, 42, 0.06); color: var(--text-primary);
+      font-size: 16px; font-weight: 700; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .step-btn:active { transform: scale(0.92); }
+    .step-val { min-width: 22px; text-align: center; font-size: 14px; font-weight: 750; }
+
+    .cta-primary {
+      flex: 1;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 13px;
+      background: linear-gradient(135deg, #FF8A3D 0%, #F97316 55%, #EA580C 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(234, 88, 12, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.4);
+      transition: transform 0.14s ease;
+      white-space: nowrap;
+    }
+    .cta-primary:active { transform: scale(0.97); }
+
+    .cta-tray {
+      border: 1px solid rgba(249, 115, 22, 0.28);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--accent-orange-deep);
+      border-radius: 14px;
+      padding: 10px 11px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .cta-tray:active { transform: scale(0.96); }
+
+    /* Menu Tab */
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 14px 12px 38px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.86);
+      font-size: 14.5px;
+      color: var(--text-primary);
+      outline: none;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .search-icon {
+      position: absolute; left: 13px; font-size: 15px; pointer-events: none; opacity: 0.55;
+    }
+    .cat-scroller {
+      display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 4px;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .cat-scroller::-webkit-scrollbar { display: none; }
+    .cat-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cat-pill.active {
+      background: var(--text-primary);
+      color: #FFFFFF;
+      border-color: var(--text-primary);
+    }
+    .menu-grid { display: flex; flex-direction: column; gap: 9px; }
+    .menu-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: transform 0.13s ease;
+    }
+    .menu-row:active { transform: scale(0.985); }
+    .menu-row-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .menu-row-cat { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+    .menu-row-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .menu-row-price { font-size: 15px; font-weight: 750; color: var(--accent-orange-deep); }
+    .menu-row-plus {
+      width: 28px; height: 28px; border-radius: 999px;
+      background: rgba(249, 115, 22, 0.12); color: var(--accent-orange-deep);
+      display: grid; place-items: center; font-size: 16px; font-weight: 700;
+    }
+
+    /* Setup / Guide Cards */
+    .section-title {
+      font-size: 14px; font-weight: 750; color: var(--text-primary);
+      margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .guardrail-list { display: flex; flex-direction: column; gap: 9px; }
+    .guardrail-row { display: flex; align-items: flex-start; gap: 9px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .guardrail-icon {
+      width: 21px; height: 21px; border-radius: 7px;
+      background: rgba(0, 122, 255, 0.11); color: var(--accent-blue);
+      display: grid; place-items: center; font-size: 11.5px; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+    }
+    .secondary-btn {
+      width: 100%; border: 1px solid rgba(15, 23, 42, 0.10);
+      background: rgba(255, 255, 255, 0.82); color: var(--text-primary);
+      border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 650;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      text-align: left;
+    }
+    .secondary-btn:active { transform: scale(0.985); }
+    .btn-stack { display: flex; flex-direction: column; gap: 9px; }
+    .cta-caption { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.5; }
+    .code-box {
+      background: rgba(15, 23, 42, 0.05); border: 1px solid var(--hairline);
+      border-radius: 14px; padding: 11px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: #1E293B; word-break: break-all;
+      max-height: 130px; overflow-y: auto; line-height: 1.45;
+    }
+
+    /* Floating Multi-Cup Tray Bar */
+    .tray-bar-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 76px);
+      transform: translateX(-50%) translateY(20px);
+      width: min(398px, calc(100vw - 32px));
+      z-index: 45;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .tray-bar-wrap.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tray-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px 10px 15px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.90);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #FFFFFF;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.26);
+    }
+    .tray-info { cursor: pointer; min-width: 0; }
+    .tray-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .tray-sub { font-size: 11.5px; color: rgba(255,255,255,0.72); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tray-go-btn {
+      border: none; border-radius: 13px; padding: 10px 14px;
+      background: linear-gradient(135deg, #FF8A3D, #F97316);
+      color: #FFFFFF; font-size: 13.5px; font-weight: 750;
+      cursor: pointer; flex-shrink: 0; white-space: nowrap;
+    }
+
+    /* Bottom Sheet Modal (Customizer & Tray Drawer) */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      z-index: 70; opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-panel {
+      width: min(430px, 100vw);
+      max-height: 86dvh;
+      background: #F8FAFC;
+      border-radius: 26px 26px 0 0;
+      box-shadow: 0 -12px 40px rgba(15, 23, 42, 0.22);
+      display: flex; flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+    .sheet-header {
+      padding: 16px 18px 12px;
+      background: rgba(255,255,255,0.9);
+      border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .sheet-title { font-size: 18px; font-weight: 750; }
+    .sheet-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .sheet-close {
+      border: none; background: rgba(15,23,42,0.08); color: var(--text-primary);
+      width: 30px; height: 30px; border-radius: 50%; font-size: 15px; cursor: pointer; flex-shrink: 0;
+    }
+    .sheet-body {
+      padding: 14px 18px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 15px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .opt-group-title {
+      font-size: 13px; font-weight: 750; color: var(--text-primary);
+      margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .opt-group-hint { font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt-chip {
+      border: 1px solid rgba(15, 23, 42, 0.11);
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.13s ease;
+    }
+    .opt-chip.selected {
+      background: rgba(249, 115, 22, 0.13);
+      border-color: var(--accent-orange);
+      color: var(--accent-orange-deep);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.25);
+    }
+    .sheet-footer {
+      padding: 12px 18px calc(env(safe-area-inset-bottom, 12px) + 14px);
+      background: rgba(255,255,255,0.95);
+      border-top: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    .sheet-footer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sheet-footer-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .fav-save-btn {
+      border: 1px solid rgba(0, 122, 255, 0.28);
+      background: rgba(0, 122, 255, 0.08);
+      color: #0066D6;
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Floating Liquid Glass Bottom Dock */
+    .bottom-dock-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 12px);
+      transform: translateX(-50%);
+      width: min(398px, calc(100vw - 32px));
+      z-index: 40;
+    }
+    .bottom-dock {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      padding: 6px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(26px) saturate(200%);
+      -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.13);
+      position: relative;
+    }
+    .dock-pill {
+      position: absolute; top: 6px; bottom: 6px; left: 6px;
+      width: calc((100% - 12px) / 3); border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .dock-btn {
+      position: relative; z-index: 1; border: none; background: transparent;
+      padding: 10px 6px; font-size: 13px; font-weight: 650;
+      color: var(--text-secondary); border-radius: 999px; cursor: pointer;
+    }
+    .dock-btn.active { color: var(--text-primary); }
+
+    .tab-panel { display: none; flex-direction: column; gap: 13px; }
+    .tab-panel.active { display: flex; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 14px) + 14px);
+      transform: translate(-50%, -18px); opacity: 0; pointer-events: none;
+      background: rgba(15, 23, 42, 0.90); backdrop-filter: blur(14px);
+      color: #FFFFFF; padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; z-index: 95;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .tray-item-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 11px 12px; border-radius: 15px; background: #FFFFFF;
+      border: 1px solid var(--hairline);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <main class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-avatar" aria-hidden="true">🧋</div>
+        <div>
+          <div class="brand-title">圓圓小姐・一鍵落單</div>
+          <div class="brand-sub"><span class="live-dot"></span>西九龍中心・外賣自取</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="utensil-chip on" id="btnToggleUtensils" title="切換是否需要餐具">🥢 要餐具</button>
+        <button class="glass-icon-btn" id="btnDirectStore" title="直接開啟原裝網頁" aria-label="開啟原裝網頁">↗</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: 常飲最愛 (Favorites + One-Click + Multi-Cup Mix) -->
+    <section id="tab-order" class="tab-panel active">
+      <div id="favoritesContainer" class="fav-list"></div>
+
+      <article class="glass-card">
+        <h2 class="section-title">
+          <span>安全護欄（v2.1 已啟用）</span>
+          <span class="badge-lock">嚴格停喺購物車</span>
+        </h2>
+        <div class="guardrail-list">
+          <div class="guardrail-row">
+            <span class="guardrail-icon">1</span>
+            <span><strong>防重複落單</strong>：若 Eats365 購物車已有舊飲品，會即時暫停提示，唔會清車亦唔會疊加雙倍。</span>
+          </div>
+          <div class="guardrail-row">
+            <span class="guardrail-icon">2</span>
+            <span><strong>即時營業／庫存核驗</strong>：落單前自動檢查西九龍中心係咪營業中，以及所有飲品同配料（如晶球）有冇售罄。</span>
+          </div>
+          <div class="guardrail-row">
+            <span class="guardrail-icon">3</span>
+            <span><strong>零自動付款</strong>：所有訂單嚴格停於購物車，由你親手核對、套用優惠券及付款。</span>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 2: 全店菜單 (All 45 West Kowloon Drinks + Save to Favorites) -->
+    <section id="tab-menu" class="tab-panel">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="menuSearchInput" class="search-input" type="search" placeholder="搜尋西九龍中心 45 款飲品（例：芝士、烏龍、芒果）" />
+      </div>
+      <div id="catScroller" class="cat-scroller"></div>
+      <div id="menuListContainer" class="menu-grid"></div>
+    </section>
+
+    <!-- TAB 3: 安裝與使用設定 (Setup & Quick Guide) -->
+    <section id="tab-setup" class="tab-panel">
+      <article class="glass-card">
+        <h2 class="section-title">
+          <span>瀏覽器自動注入設定</span>
+          <span class="badge-pill blue">支援全店多杯</span>
+        </h2>
+        <div class="btn-stack">
+          <a class="secondary-btn" href="./ladybobo-auto-order.user.js" style="text-decoration:none;">
+            <span>📥 安裝／下載 Userscript（Safari Userscripts / Tampermonkey）</span>
+            <span style="color:#F97316;">打開</span>
+          </a>
+          <button class="secondary-btn" id="btnCopyBookmarklet">
+            <span>📋 複製萬用 iOS Chrome Bookmarklet（只需存一次）</span>
+            <span style="color:#007AFF;">複製</span>
+          </button>
+          <button class="secondary-btn" id="btnCopyHashUrl">
+            <span>🔗 複製目前首選一鍵連結</span>
+            <span style="color:#007AFF;">複製</span>
+          </button>
+          <button class="secondary-btn" id="btnResetFavorites">
+            <span>↺ 恢復內建 3 組預設最愛</span>
+            <span style="color:#64748B;">重置</span>
+          </button>
+        </div>
+        <div class="cta-caption">
+          <strong>🌟 方案 A（iPhone Safari 零點擊推薦）</strong>：App Store 裝免費 <em>Userscripts</em> 擴充功能，匯入 <code>ladybobo-auto-order.user.js</code>；將本頁放 GitHub Pages 並「加入主畫面」，之後撳一下即 2 秒直達購物車。<br /><br />
+          <strong>⚡ 方案 B（iOS Chrome 免擴充）</strong>：複製上方「萬用 Bookmarklet」存成書籤（例如叫 <code>圓圓一鍵</code>）。本頁揀好飲品撳「一鍵落單」跳轉到 Eats365 後，喺網址列打 <code>圓圓一鍵</code> 撳一下即可——<strong>只需存一次書籤，自動支援所有最愛與自選多杯組合！</strong><br /><br />
+          <strong>💻 方案 C（桌面 Chrome / Edge）</strong>：安裝 Tampermonkey 並匯入 <code>ladybobo-auto-order.user.js</code>。詳情見專案內 <code>USER_GUIDE.md</code>。
+        </div>
+      </article>
+
+      <article class="glass-card">
+        <h2 class="section-title">當前訂單 Payload 預覽</h2>
+        <div class="code-box" id="payloadPreview"></div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Floating Multi-Cup Tray Bar -->
+  <div id="trayBarWrap" class="tray-bar-wrap">
+    <div class="tray-bar">
+      <div class="tray-info" id="btnOpenTraySheet">
+        <div class="tray-title" id="trayTitle">待送清單 · 0 杯</div>
+        <div class="tray-sub" id="traySub">撳此處檢視／修改混搭組合</div>
+      </div>
+      <button class="tray-go-btn" id="btnSendTray">一鍵塞入 ($0) →</button>
+    </div>
+  </div>
+
+  <!-- Floating Optical Glass Bottom Dock -->
+  <nav class="bottom-dock-wrap" aria-label="主導覽">
+    <div class="bottom-dock">
+      <div class="dock-pill" id="dockPill"></div>
+      <button class="dock-btn active" data-tab="tab-order" data-index="0">常飲最愛</button>
+      <button class="dock-btn" data-tab="tab-menu" data-index="1">全店菜單</button>
+      <button class="dock-btn" data-tab="tab-setup" data-index="2">安裝設定</button>
+    </div>
+  </nav>
+
+  <!-- Drink Customizer Bottom Sheet -->
+  <div id="customizerSheet" class="sheet-backdrop" aria-hidden="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title" id="sheetDrinkName">飲品名稱</div>
+          <div class="sheet-sub" id="sheetDrinkMeta">底價 $29</div>
+        </div>
+        <button class="sheet-close" id="btnCloseCustomizer" aria-label="關閉">✕</button>
+      </div>
+      <div class="sheet-body" id="sheetGroupsContainer"></div>
+      <div class="sheet-footer">
+        <div class="sheet-footer-top">
+          <div class="qty-stepper">
+            <button class="step-btn" id="sheetQtyMinus">−</button>
+            <span class="step-val" id="sheetQtyVal">1</span>
+            <button class="step-btn" id="sheetQtyPlus">+</button>
+          </div>
+          <button class="cta-primary" id="btnSheetInstantOrder">⚡ 立即一鍵落單 ($29)</button>
+        </div>
+        <div class="sheet-footer-btns">
+          <button class="cta-tray" id="btnSheetAddTray" style="width:100%;">＋ 加入待送清單</button>
+          <button class="fav-save-btn" id="btnSheetSaveFav">♡ 儲存為最愛</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multi-Cup Tray Drawer Sheet -->
+  <div id="traySheet" class="sheet-backdrop" aria-hidden="true">
+    <div class="sheet-panel">
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title">待送清單（多杯混搭）</div>
+          <div class="sheet-sub">一次過直塞所有飲品入 Eats365 購物車</div>
+        </div>
+        <button class="sheet-close" id="btnCloseTraySheet" aria-label="關閉">✕</button>
+      </div>
+      <div class="sheet-body" id="trayItemsContainer"></div>
+      <div class="sheet-footer">
+        <div class="sheet-footer-btns">
+          <button class="secondary-btn" id="btnClearTray" style="justify-content:center;color:#EF4444;">清空清單</button>
+          <button class="cta-primary" id="btnSheetSendTray">⚡ 一次過塞入購物車</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORE_URL = 'https://app.eats365pos.com/hk/tc/ladybobohk/restaurant/%E5%9C%93%E5%9C%93%E5%B0%8F%E5%A7%90-%E8%A5%BF%E4%B9%9D%E9%BE%8D%E4%B8%AD%E5%BF%83--5c101341/menu';
+    const STORE_NAME = '圓圓小姐 (西九龍中心)';
+    const RESTAURANT_ID = 'HK101341';
+    const STORAGE_FAVS_KEY = 'ladybobo_wkc_favorites_v21';
+    const STORAGE_UTENSILS_KEY = 'ladybobo_wkc_utensils_v21';
+
+    // 圓圓小姐（西九龍中心 HK101341）真實全店菜單（8 分類 / 45 款飲品及所有精準 Eats365 IDs）
+    const FULL_MENU = {"categories":[{"id":1504333,"n":"原葉茶。0香精"},{"id":1504334,"n":"濃芝士。原葉茶"},{"id":1504335,"n":"鮮奶茶"},{"id":1504336,"n":"芝士。鮮奶茶"},{"id":1504337,"n":"鮮果茶。0果醬"},{"id":1504338,"n":"乳酪。沙冰"},{"id":1504339,"n":"特調。茶"},{"id":1504340,"n":"經典奶茶"}],"products":[{"id":12965867,"cid":1504333,"cat":"原葉茶。0香精","n":"七窨茉莉綠","p":22,"ic":true,"b":{"bi":56496423,"id":12968670,"n":"七窨茉莉綠","p":0},"groups":[{"id":7258033,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560525,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560546,"n":"凍(L) - 少冰","p":0},{"id":48560567,"n":"凍(L) - 走冰","p":0},{"id":48560504,"n":"熱(M)","p":0}]},{"id":7258034,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560588,"n":"多糖","p":0},{"id":48560609,"n":"正常糖","p":0,"def":1},{"id":48560630,"n":"少糖","p":0},{"id":48784798,"n":"半糖","p":0},{"id":48560651,"n":"微糖","p":0},{"id":48560672,"n":"走糖","p":0}]},{"id":7271339,"n":"配料選項 1 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666454,"n":"加 晶球","p":4,"mmid":248611},{"id":48666458,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666462,"n":"加 仙草","p":4,"mmid":248613},{"id":48666464,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666456,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666460,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271586,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667389,"n":"膠袋","p":1}]}]},{"id":12965868,"cid":1504333,"cat":"原葉茶。0香精","n":"蕎麥紅茶","p":22,"ic":true,"b":{"bi":56496505,"id":12968671,"n":"蕎麥紅茶","p":0},"groups":[{"id":7258035,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560526,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560547,"n":"凍(L) - 少冰","p":0},{"id":48560568,"n":"凍(L) - 走冰","p":0},{"id":48560505,"n":"熱(M)","p":0}]},{"id":7258036,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560589,"n":"多糖","p":0},{"id":48560610,"n":"正常糖","p":0,"def":1},{"id":48560631,"n":"少糖","p":0},{"id":48784799,"n":"半糖","p":0},{"id":48560652,"n":"微糖","p":0},{"id":48560673,"n":"走糖","p":0}]},{"id":7271437,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666853,"n":"加 晶球","p":4,"mmid":248611},{"id":48666862,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666871,"n":"加 仙草","p":4,"mmid":248613},{"id":48666859,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666868,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666856,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666865,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271585,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667388,"n":"膠袋","p":1}]}]},{"id":12965869,"cid":1504333,"cat":"原葉茶。0香精","n":"花韻紅茶","p":22,"ic":true,"b":{"bi":56496547,"id":12968672,"n":"花韻紅茶","p":0},"groups":[{"id":7258037,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560527,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560548,"n":"凍(L) - 少冰","p":0},{"id":48560569,"n":"凍(L) - 走冰","p":0},{"id":48560506,"n":"熱(M)","p":0}]},{"id":7258038,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560590,"n":"多糖","p":0},{"id":48560611,"n":"正常糖","p":0,"def":1},{"id":48560632,"n":"少糖","p":0},{"id":48784800,"n":"半糖","p":0},{"id":48560653,"n":"微糖","p":0},{"id":48560674,"n":"走糖","p":0}]},{"id":7271436,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666852,"n":"加 晶球","p":4,"mmid":248611},{"id":48666861,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666870,"n":"加 仙草","p":4,"mmid":248613},{"id":48666858,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666867,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666855,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666864,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271592,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667395,"n":"膠袋","p":1}]}]},{"id":12965870,"cid":1504333,"cat":"原葉茶。0香精","n":"炭焙烏龍","p":22,"ic":true,"b":{"bi":56496623,"id":12968673,"n":"炭焙烏龍","p":0},"groups":[{"id":7258039,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560528,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560549,"n":"凍(L) - 少冰","p":0},{"id":48560570,"n":"凍(L) - 走冰","p":0},{"id":48560507,"n":"熱(M)","p":0}]},{"id":7258040,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560591,"n":"多糖","p":0},{"id":48560612,"n":"正常糖","p":0,"def":1},{"id":48560633,"n":"少糖","p":0},{"id":48784801,"n":"半糖","p":0},{"id":48560654,"n":"微糖","p":0},{"id":48560675,"n":"走糖","p":0}]},{"id":7271435,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666851,"n":"加 晶球","p":4,"mmid":248611},{"id":48666860,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666869,"n":"加 仙草","p":4,"mmid":248613},{"id":48666857,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666866,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666854,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666863,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271591,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667394,"n":"膠袋","p":1}]}]},{"id":12965871,"cid":1504333,"cat":"原葉茶。0香精","n":"山嶺烏龍","p":22,"ic":true,"b":{"bi":56496634,"id":12968674,"n":"山嶺烏龍","p":0},"groups":[{"id":7258041,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560529,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560550,"n":"凍(L) - 少冰","p":0},{"id":48560571,"n":"凍(L) - 走冰","p":0},{"id":48560508,"n":"熱(M)","p":0}]},{"id":7258042,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560592,"n":"多糖","p":0},{"id":48560613,"n":"正常糖","p":0,"def":1},{"id":48560634,"n":"少糖","p":0},{"id":48784802,"n":"半糖","p":0},{"id":48560655,"n":"微糖","p":0},{"id":48560676,"n":"走糖","p":0}]},{"id":7271338,"n":"配料選項 1 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666453,"n":"加 晶球","p":4,"mmid":248611},{"id":48666457,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666461,"n":"加 仙草","p":4,"mmid":248613},{"id":48666463,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666455,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666459,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271594,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667397,"n":"膠袋","p":1}]}]},{"id":12965872,"cid":1504334,"cat":"濃芝士。原葉茶","n":"芝士茉莉綠茶","p":34,"ic":true,"b":{"bi":56496646,"id":12968675,"n":"芝士茉莉綠茶","p":0},"groups":[{"id":7258043,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560530,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560551,"n":"凍(L) - 少冰","p":0},{"id":48560572,"n":"凍(L) - 走冰","p":0},{"id":48560509,"n":"熱(M)","p":0}]},{"id":7258044,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560593,"n":"多糖","p":0},{"id":48560614,"n":"正常糖","p":0,"def":1},{"id":48560635,"n":"少糖","p":0},{"id":48784803,"n":"半糖","p":0},{"id":48560656,"n":"微糖","p":0},{"id":48560677,"n":"走糖","p":0}]},{"id":7258555,"n":"轉芝士口味","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562610,"n":"轉-可可榛果芝士","p":0,"mmid":248790}]},{"id":7258565,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562621,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271336,"n":"配料選項 1 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666312,"n":"加 晶球","p":4,"mmid":248611},{"id":48666316,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666320,"n":"加 仙草","p":4,"mmid":248613},{"id":48666322,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666314,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666318,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271593,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667396,"n":"膠袋","p":1}]}]},{"id":12965873,"cid":1504334,"cat":"濃芝士。原葉茶","n":"芝士蕎麥紅茶","p":34,"ic":true,"b":{"bi":56496698,"id":12968676,"n":"芝士蕎麥紅茶","p":0},"groups":[{"id":7258045,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560531,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560552,"n":"凍(L) - 少冰","p":0},{"id":48560573,"n":"凍(L) - 走冰","p":0},{"id":48560510,"n":"熱(M)","p":0}]},{"id":7258046,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560594,"n":"多糖","p":0},{"id":48560615,"n":"正常糖","p":0,"def":1},{"id":48560636,"n":"少糖","p":0},{"id":48784804,"n":"半糖","p":0},{"id":48560657,"n":"微糖","p":0},{"id":48560678,"n":"走糖","p":0}]},{"id":7258552,"n":"轉芝士口味","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562607,"n":"轉-可可榛果芝士","p":0,"mmid":248790}]},{"id":7258560,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562616,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271418,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666698,"n":"加 晶球","p":4,"mmid":248611},{"id":48666737,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666776,"n":"加 仙草","p":4,"mmid":248613},{"id":48666724,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666763,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666711,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666750,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271588,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667391,"n":"膠袋","p":1}]}]},{"id":12965874,"cid":1504334,"cat":"濃芝士。原葉茶","n":"芝士花韻紅茶","p":34,"ic":true,"b":{"bi":56496759,"id":12968677,"n":"芝士花韻紅茶","p":0},"groups":[{"id":7258047,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560532,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560553,"n":"凍(L) - 少冰","p":0},{"id":48560574,"n":"凍(L) - 走冰","p":0},{"id":48560511,"n":"熱(M)","p":0}]},{"id":7258048,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560595,"n":"多糖","p":0},{"id":48560616,"n":"正常糖","p":0,"def":1},{"id":48560637,"n":"少糖","p":0},{"id":48784805,"n":"半糖","p":0},{"id":48560658,"n":"微糖","p":0},{"id":48560679,"n":"走糖","p":0}]},{"id":7258550,"n":"轉芝士口味","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562605,"n":"轉-可可榛果芝士","p":0,"mmid":248790}]},{"id":7258558,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562614,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271417,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666697,"n":"加 晶球","p":4,"mmid":248611},{"id":48666736,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666775,"n":"加 仙草","p":4,"mmid":248613},{"id":48666723,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666762,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666710,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666749,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271587,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667390,"n":"膠袋","p":1}]}]},{"id":12965875,"cid":1504334,"cat":"濃芝士。原葉茶","n":"芝士炭焙烏龍","p":34,"ic":true,"b":{"bi":56496772,"id":12968678,"n":"芝士炭焙烏龍","p":0},"groups":[{"id":7258049,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560533,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560554,"n":"凍(L) - 少冰","p":0},{"id":48560575,"n":"凍(L) - 走冰","p":0},{"id":48560512,"n":"熱(M)","p":0}]},{"id":7258050,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560596,"n":"多糖","p":0},{"id":48560617,"n":"正常糖","p":0,"def":1},{"id":48560638,"n":"少糖","p":0},{"id":48784806,"n":"半糖","p":0},{"id":48560659,"n":"微糖","p":0},{"id":48560680,"n":"走糖","p":0}]},{"id":7258563,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562619,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271419,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666699,"n":"加 晶球","p":4,"mmid":248611},{"id":48666738,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666777,"n":"加 仙草","p":4,"mmid":248613},{"id":48666725,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666764,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666712,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666751,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271590,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667393,"n":"膠袋","p":1}]}]},{"id":12965876,"cid":1504334,"cat":"濃芝士。原葉茶","n":"芝士山嶺烏龍","p":34,"ic":true,"b":{"bi":56496810,"id":12968679,"n":"芝士山嶺烏龍","p":0},"groups":[{"id":7258051,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560534,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560555,"n":"凍(L) - 少冰","p":0},{"id":48560576,"n":"凍(L) - 走冰","p":0},{"id":48560513,"n":"熱(M)","p":0}]},{"id":7258052,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560597,"n":"多糖","p":0},{"id":48560618,"n":"正常糖","p":0,"def":1},{"id":48560639,"n":"少糖","p":0},{"id":48784807,"n":"半糖","p":0},{"id":48560660,"n":"微糖","p":0},{"id":48560681,"n":"走糖","p":0}]},{"id":7258562,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562618,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271335,"n":"配料選項 1 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666311,"n":"加 晶球","p":4,"mmid":248611},{"id":48666315,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666319,"n":"加 仙草","p":4,"mmid":248613},{"id":48666321,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666313,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666317,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271589,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667392,"n":"膠袋","p":1}]}]},{"id":12965877,"cid":1504335,"cat":"鮮奶茶","n":"蕎麥紅鮮奶茶","p":29,"ic":true,"b":{"bi":56497018,"id":12968680,"n":"蕎麥紅鮮奶茶","p":0},"groups":[{"id":7258053,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560535,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560556,"n":"凍(L) - 少冰","p":0},{"id":48560577,"n":"凍(L) - 走冰","p":0},{"id":48560514,"n":"熱(M)","p":0}]},{"id":7258054,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560598,"n":"多糖","p":0},{"id":48560619,"n":"正常糖","p":0,"def":1},{"id":48560640,"n":"少糖","p":0},{"id":48784808,"n":"半糖","p":0},{"id":48560661,"n":"微糖","p":0},{"id":48560682,"n":"走糖","p":0}]},{"id":7258581,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562637,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271465,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666970,"n":"加 晶球","p":4,"mmid":248611},{"id":48666985,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667000,"n":"加 仙草","p":4,"mmid":248613},{"id":48666980,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666995,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666975,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666990,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271600,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667403,"n":"膠袋","p":1}]}]},{"id":12965878,"cid":1504335,"cat":"鮮奶茶","n":"花韻紅鮮奶茶","p":29,"ic":true,"b":{"bi":56497075,"id":12968681,"n":"花韻紅鮮奶茶","p":0},"groups":[{"id":7258055,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560536,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560557,"n":"凍(L) - 少冰","p":0},{"id":48560578,"n":"凍(L) - 走冰","p":0},{"id":48560515,"n":"熱(M)","p":0}]},{"id":7258056,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560599,"n":"多糖","p":0},{"id":48560620,"n":"正常糖","p":0,"def":1},{"id":48560641,"n":"少糖","p":0},{"id":48784809,"n":"半糖","p":0},{"id":48560662,"n":"微糖","p":0},{"id":48560683,"n":"走糖","p":0}]},{"id":7258580,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562636,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271464,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666969,"n":"加 晶球","p":4,"mmid":248611},{"id":48666984,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666999,"n":"加 仙草","p":4,"mmid":248613},{"id":48666979,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666994,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666974,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666989,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271599,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667402,"n":"膠袋","p":1}]}]},{"id":12965879,"cid":1504335,"cat":"鮮奶茶","n":"茉莉綠鮮奶茶","p":29,"ic":true,"b":{"bi":56497137,"id":12968682,"n":"茉莉綠鮮奶茶","p":0},"groups":[{"id":7258057,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560537,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560558,"n":"凍(L) - 少冰","p":0},{"id":48560579,"n":"凍(L) - 走冰","p":0},{"id":48560516,"n":"熱(M)","p":0}]},{"id":7258058,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560600,"n":"多糖","p":0},{"id":48560621,"n":"正常糖","p":0,"def":1},{"id":48560642,"n":"少糖","p":0},{"id":48784810,"n":"半糖","p":0},{"id":48560663,"n":"微糖","p":0},{"id":48560684,"n":"走糖","p":0}]},{"id":7258583,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562639,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271467,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666972,"n":"加 晶球","p":4,"mmid":248611},{"id":48666987,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667002,"n":"加 仙草","p":4,"mmid":248613},{"id":48666982,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666997,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666977,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666992,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271602,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667405,"n":"膠袋","p":1}]}]},{"id":12965880,"cid":1504335,"cat":"鮮奶茶","n":"炭焙烏鮮奶茶","p":29,"ic":true,"b":{"bi":56497215,"id":12968683,"n":"炭焙烏鮮奶茶","p":0},"groups":[{"id":7258059,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560538,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560559,"n":"凍(L) - 少冰","p":0},{"id":48560580,"n":"凍(L) - 走冰","p":0},{"id":48560517,"n":"熱(M)","p":0}]},{"id":7258060,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560601,"n":"多糖","p":0},{"id":48560622,"n":"正常糖","p":0,"def":1},{"id":48560643,"n":"少糖","p":0},{"id":48784811,"n":"半糖","p":0},{"id":48560664,"n":"微糖","p":0},{"id":48560685,"n":"走糖","p":0}]},{"id":7258582,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562638,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271466,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666971,"n":"加 晶球","p":4,"mmid":248611},{"id":48666986,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667001,"n":"加 仙草","p":4,"mmid":248613},{"id":48666981,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666996,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666976,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666991,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271601,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667404,"n":"膠袋","p":1}]}]},{"id":12965881,"cid":1504335,"cat":"鮮奶茶","n":"山嶺烏鮮奶茶","p":29,"ic":true,"b":{"bi":56497408,"id":12968684,"n":"山嶺烏鮮奶茶","p":0},"groups":[{"id":7258061,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560539,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560560,"n":"凍(L) - 少冰","p":0},{"id":48560581,"n":"凍(L) - 走冰","p":0},{"id":48560518,"n":"熱(M)","p":0}]},{"id":7258062,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560602,"n":"多糖","p":0},{"id":48560623,"n":"正常糖","p":0,"def":1},{"id":48560644,"n":"少糖","p":0},{"id":48784812,"n":"半糖","p":0},{"id":48560665,"n":"微糖","p":0},{"id":48560686,"n":"走糖","p":0}]},{"id":7258576,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562632,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271463,"n":"配料選項 2 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48666968,"n":"加 晶球","p":4,"mmid":248611},{"id":48666983,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666998,"n":"加 仙草","p":4,"mmid":248613},{"id":48666978,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666993,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666973,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666988,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271596,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667399,"n":"膠袋","p":1}]}]},{"id":12965882,"cid":1504335,"cat":"鮮奶茶","n":"圓圓珠 鮮奶茶","p":33,"ic":true,"b":{"bi":56497491,"id":12968685,"n":"圓圓珠 鮮奶茶","p":0},"groups":[{"id":7258063,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560540,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560561,"n":"凍(L) - 少冰","p":0},{"id":48560582,"n":"凍(L) - 走冰","p":0},{"id":48560519,"n":"熱(M)","p":0}]},{"id":7258064,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560603,"n":"多糖","p":0},{"id":48560624,"n":"正常糖","p":0,"def":1},{"id":48560645,"n":"少糖","p":0},{"id":48784813,"n":"半糖","p":0},{"id":48560666,"n":"微糖","p":0},{"id":48560687,"n":"走糖","p":0}]},{"id":7258575,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562631,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271420,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666700,"n":"加 晶球","p":4,"mmid":248611},{"id":48666739,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666778,"n":"加 仙草","p":4,"mmid":248613},{"id":48666726,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666765,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666713,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666752,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271595,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667398,"n":"膠袋","p":1}]}]},{"id":12965883,"cid":1504335,"cat":"鮮奶茶","n":"圓圓珠 炭焙烏鮮奶茶","p":33,"ic":true,"b":{"bi":56497722,"id":12968686,"n":"圓圓珠 炭焙烏鮮奶茶","p":0},"groups":[{"id":7258065,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560541,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560562,"n":"凍(L) - 少冰","p":0},{"id":48560583,"n":"凍(L) - 走冰","p":0},{"id":48560520,"n":"熱(M)","p":0}]},{"id":7258066,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560604,"n":"多糖","p":0},{"id":48560625,"n":"正常糖","p":0,"def":1},{"id":48560646,"n":"少糖","p":0},{"id":48784814,"n":"半糖","p":0},{"id":48560667,"n":"微糖","p":0},{"id":48560688,"n":"走糖","p":0}]},{"id":7258578,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562634,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271422,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666702,"n":"加 晶球","p":4,"mmid":248611},{"id":48666741,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666780,"n":"加 仙草","p":4,"mmid":248613},{"id":48666728,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666767,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666715,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666754,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271598,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667401,"n":"膠袋","p":1}]}]},{"id":12965884,"cid":1504335,"cat":"鮮奶茶","n":"黃金珠 茉莉鮮奶綠","p":33,"ic":true,"b":{"bi":56497738,"id":12968687,"n":"黃金珠 茉莉鮮奶綠","p":0},"groups":[{"id":7258067,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560542,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560563,"n":"凍(L) - 少冰","p":0},{"id":48560584,"n":"凍(L) - 走冰","p":0},{"id":48560521,"n":"熱(M)","p":0}]},{"id":7258068,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560605,"n":"多糖","p":0},{"id":48560626,"n":"正常糖","p":0,"def":1},{"id":48560647,"n":"少糖","p":0},{"id":48784815,"n":"半糖","p":0},{"id":48560668,"n":"微糖","p":0},{"id":48560689,"n":"走糖","p":0}]},{"id":7258577,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562633,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271421,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666701,"n":"加 晶球","p":4,"mmid":248611},{"id":48666740,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666779,"n":"加 仙草","p":4,"mmid":248613},{"id":48666727,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666766,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666714,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666753,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271597,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667400,"n":"膠袋","p":1}]}]},{"id":12965885,"cid":1504335,"cat":"鮮奶茶","n":"黑珍珠 鮮奶茶","p":33,"ic":true,"b":{"bi":56497749,"id":12968688,"n":"黑珍珠 鮮奶茶","p":0},"groups":[{"id":7258069,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560543,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560564,"n":"凍(L) - 少冰","p":0},{"id":48560585,"n":"凍(L) - 走冰","p":0},{"id":48560522,"n":"熱(M)","p":0}]},{"id":7258070,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560606,"n":"多糖","p":0},{"id":48560627,"n":"正常糖","p":0,"def":1},{"id":48560648,"n":"少糖","p":0},{"id":48784816,"n":"半糖","p":0},{"id":48560669,"n":"微糖","p":0},{"id":48560690,"n":"走糖","p":0}]},{"id":7258573,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562629,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271427,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666707,"n":"加 晶球","p":4,"mmid":248611},{"id":48666746,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666785,"n":"加 仙草","p":4,"mmid":248613},{"id":48666733,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666772,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666720,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666759,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271608,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667411,"n":"膠袋","p":1}]}]},{"id":12965886,"cid":1504335,"cat":"鮮奶茶","n":"雙重燕麥奶 紅茶","p":30,"ic":true,"b":{"bi":56497761,"id":12968689,"n":"雙重燕麥奶 紅茶","p":0},"groups":[{"id":7262341,"n":"溫度 & 冰量選項 (2)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48618969,"n":"凍(M) - 正常冰","p":0,"def":1},{"id":48618971,"n":"凍(M) - 少冰","p":0},{"id":48618967,"n":"凍(M) - 走冰","p":0},{"id":48618965,"n":"熱(M)","p":0}]},{"id":7262344,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48618981,"n":"多糖","p":0},{"id":48618982,"n":"正常糖","p":0,"def":1},{"id":48618983,"n":"少糖","p":0},{"id":48784839,"n":"半糖","p":0},{"id":48618984,"n":"微糖","p":0},{"id":48618985,"n":"走糖","p":0}]},{"id":7271426,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666706,"n":"加 晶球","p":4,"mmid":248611},{"id":48666745,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666784,"n":"加 仙草","p":4,"mmid":248613},{"id":48666732,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666771,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666719,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666758,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271607,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667410,"n":"膠袋","p":1}]}]},{"id":12965887,"cid":1504335,"cat":"鮮奶茶","n":"雙重燕麥奶 炭焙烏","p":30,"ic":true,"b":{"bi":56497780,"id":12968690,"n":"雙重燕麥奶 炭焙烏","p":0},"groups":[{"id":7262342,"n":"溫度 & 冰量選項 (2)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48618970,"n":"凍(M) - 正常冰","p":0,"def":1},{"id":48618972,"n":"凍(M) - 少冰","p":0},{"id":48618968,"n":"凍(M) - 走冰","p":0},{"id":48618966,"n":"熱(M)","p":0}]},{"id":7262345,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48618988,"n":"多糖","p":0},{"id":48618989,"n":"正常糖","p":0,"def":1},{"id":48618990,"n":"少糖","p":0},{"id":48784840,"n":"半糖","p":0},{"id":48618991,"n":"微糖","p":0},{"id":48618992,"n":"走糖","p":0}]},{"id":7271429,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666709,"n":"加 晶球","p":4,"mmid":248611},{"id":48666748,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666787,"n":"加 仙草","p":4,"mmid":248613},{"id":48666735,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666774,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666722,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666761,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271610,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667413,"n":"膠袋","p":1}]}]},{"id":12965888,"cid":1504335,"cat":"鮮奶茶","n":"黑糖珍珠鮮奶","p":30,"ic":true,"b":{"bi":56497791,"id":12968691,"n":"黑糖珍珠鮮奶","p":0},"groups":[{"id":7258101,"n":"溫度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560779,"n":"凍(M)","p":0,"def":1},{"id":48560776,"n":"熱(M)","p":0}]},{"id":7258574,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562630,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271428,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666708,"n":"加 晶球","p":4,"mmid":248611},{"id":48666747,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666786,"n":"加 仙草","p":4,"mmid":248613},{"id":48666734,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666773,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666721,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666760,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271609,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667412,"n":"膠袋","p":1}]}]},{"id":12965889,"cid":1504336,"cat":"芝士。鮮奶茶","n":"芝士蕎麥紅鮮奶茶","p":36,"ic":true,"b":{"bi":56497802,"id":12968692,"n":"芝士蕎麥紅鮮奶茶","p":0},"groups":[{"id":7258102,"n":"溫度 & 冰量選項 (3)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560783,"n":"凍(M+) - 正常冰","p":0,"def":1},{"id":48560784,"n":"凍(M+) - 少冰","p":0},{"id":48560782,"n":"凍(M+) - 走冰","p":0},{"id":48560781,"n":"熱(M)","p":0}]},{"id":7258103,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560789,"n":"多糖","p":0},{"id":48560786,"n":"正常糖","p":0,"def":1},{"id":48560788,"n":"少糖","p":0},{"id":48784820,"n":"半糖","p":0},{"id":48560785,"n":"微糖","p":0},{"id":48560787,"n":"走糖","p":0}]},{"id":7258553,"n":"轉芝士口味","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562608,"n":"轉-可可榛果芝士","p":0,"mmid":248790}]},{"id":7258561,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562617,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271424,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666704,"n":"加 晶球","p":4,"mmid":248611},{"id":48666743,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666782,"n":"加 仙草","p":4,"mmid":248613},{"id":48666730,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666769,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666717,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666756,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271604,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667407,"n":"膠袋","p":1}]}]},{"id":12965890,"cid":1504336,"cat":"芝士。鮮奶茶","n":"芝士花韻紅鮮奶茶","p":36,"ic":true,"b":{"bi":56497892,"id":12968693,"n":"芝士花韻紅鮮奶茶","p":0},"groups":[{"id":7258104,"n":"溫度 & 冰量選項 (3)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560792,"n":"凍(M+) - 正常冰","p":0,"def":1},{"id":48560793,"n":"凍(M+) - 少冰","p":0},{"id":48560791,"n":"凍(M+) - 走冰","p":0},{"id":48560790,"n":"熱(M)","p":0}]},{"id":7258105,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560798,"n":"多糖","p":0},{"id":48560795,"n":"正常糖","p":0,"def":1},{"id":48560797,"n":"少糖","p":0},{"id":48784821,"n":"半糖","p":0},{"id":48560794,"n":"微糖","p":0},{"id":48560796,"n":"走糖","p":0}]},{"id":7258551,"n":"轉芝士口味","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562606,"n":"轉-可可榛果芝士","p":0,"mmid":248790}]},{"id":7258559,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562615,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271423,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666703,"n":"加 晶球","p":4,"mmid":248611},{"id":48666742,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666781,"n":"加 仙草","p":4,"mmid":248613},{"id":48666729,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666768,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666716,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666755,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271603,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667406,"n":"膠袋","p":1}]}]},{"id":12965891,"cid":1504336,"cat":"芝士。鮮奶茶","n":"芝士炭焙烏鮮奶茶","p":36,"ic":true,"b":{"bi":56497923,"id":12968694,"n":"芝士炭焙烏鮮奶茶","p":0},"groups":[{"id":7258106,"n":"溫度 & 冰量選項 (3)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560801,"n":"凍(M+) - 正常冰","p":0,"def":1},{"id":48560802,"n":"凍(M+) - 少冰","p":0},{"id":48560800,"n":"凍(M+) - 走冰","p":0},{"id":48560799,"n":"熱(M)","p":0}]},{"id":7258107,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560807,"n":"多糖","p":0},{"id":48560804,"n":"正常糖","p":0,"def":1},{"id":48560806,"n":"少糖","p":0},{"id":48784822,"n":"半糖","p":0},{"id":48560803,"n":"微糖","p":0},{"id":48560805,"n":"走糖","p":0}]},{"id":7258554,"n":"轉芝士口味","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562609,"n":"轉-可可榛果芝士","p":0,"mmid":248790}]},{"id":7258564,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562620,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271425,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48666705,"n":"加 晶球","p":4,"mmid":248611},{"id":48666744,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48666783,"n":"加 仙草","p":4,"mmid":248613},{"id":48666731,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48666770,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48666718,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48666757,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271606,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667409,"n":"膠袋","p":1}]}]},{"id":12965892,"cid":1504337,"cat":"鮮果茶。0果醬","n":"原粒草莓果茶*凍(L)","p":38,"ic":true,"b":{"bi":56497958,"id":12968695,"n":"原粒草莓果茶*凍(L)","p":0},"groups":[{"id":7258118,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560839,"n":"多糖","p":0},{"id":48560840,"n":"正常糖","p":0,"def":1},{"id":48560841,"n":"少糖","p":0},{"id":48784823,"n":"半糖","p":0},{"id":48560842,"n":"微糖","p":0},{"id":48560843,"n":"走糖","p":0}]},{"id":7271561,"n":"配料選項 6 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667299,"n":"加 晶球","p":4,"mmid":248611},{"id":48667307,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667311,"n":"加 仙草","p":4,"mmid":248613},{"id":48667315,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667303,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271605,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667408,"n":"膠袋","p":1}]}]},{"id":12965893,"cid":1504337,"cat":"鮮果茶。0果醬","n":"芝士原粒草莓果茶*凍(L)","p":45,"ic":true,"b":{"bi":56498024,"id":12968696,"n":"芝士原粒草莓果茶*凍(L)","p":0},"groups":[{"id":7258119,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560844,"n":"多糖","p":0},{"id":48560845,"n":"正常糖","p":0,"def":1},{"id":48560846,"n":"少糖","p":0},{"id":48784824,"n":"半糖","p":0},{"id":48560847,"n":"微糖","p":0},{"id":48560848,"n":"走糖","p":0}]},{"id":7258567,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562623,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271559,"n":"配料選項 6 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667284,"n":"加 晶球","p":4,"mmid":248611},{"id":48667290,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667293,"n":"加 仙草","p":4,"mmid":248613},{"id":48667296,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667287,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271616,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667419,"n":"膠袋","p":1}]}]},{"id":12965894,"cid":1504337,"cat":"鮮果茶。0果醬","n":"火龍葡萄果茶*凍(L)","p":38,"ic":true,"b":{"bi":56498042,"id":12968697,"n":"火龍葡萄果茶*凍(L)","p":0},"groups":[{"id":7258120,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560849,"n":"多糖","p":0},{"id":48560850,"n":"正常糖","p":0,"def":1},{"id":48560851,"n":"少糖","p":0},{"id":48784825,"n":"半糖","p":0},{"id":48560852,"n":"微糖","p":0},{"id":48560853,"n":"走糖","p":0}]},{"id":7271563,"n":"配料選項 6 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667301,"n":"加 晶球","p":4,"mmid":248611},{"id":48667309,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667313,"n":"加 仙草","p":4,"mmid":248613},{"id":48667317,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667305,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271615,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667418,"n":"膠袋","p":1}]}]},{"id":12965895,"cid":1504337,"cat":"鮮果茶。0果醬","n":"芝士火龍葡萄果茶*凍(L)","p":45,"ic":true,"b":{"bi":56498096,"id":12968698,"n":"芝士火龍葡萄果茶*凍(L)","p":0},"groups":[{"id":7258121,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560854,"n":"多糖","p":0},{"id":48560855,"n":"正常糖","p":0,"def":1},{"id":48560856,"n":"少糖","p":0},{"id":48784826,"n":"半糖","p":0},{"id":48560857,"n":"微糖","p":0},{"id":48560858,"n":"走糖","p":0}]},{"id":7258568,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562624,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271560,"n":"配料選項 6 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667285,"n":"加 晶球","p":4,"mmid":248611},{"id":48667291,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667294,"n":"加 仙草","p":4,"mmid":248613},{"id":48667297,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667288,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271618,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667421,"n":"膠袋","p":1}]}]},{"id":12965896,"cid":1504337,"cat":"鮮果茶。0果醬","n":"芒果雪沙果茶*凍(L)","p":38,"ic":true,"b":{"bi":56498136,"id":12968699,"n":"芒果雪沙果茶*凍(L)","p":0},"groups":[{"id":7258122,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560859,"n":"多糖","p":0},{"id":48560860,"n":"正常糖","p":0,"def":1},{"id":48560861,"n":"少糖","p":0},{"id":48784827,"n":"半糖","p":0},{"id":48560862,"n":"微糖","p":0},{"id":48560863,"n":"走糖","p":0}]},{"id":7271564,"n":"配料選項 6 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667302,"n":"加 晶球","p":4,"mmid":248611},{"id":48667310,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667314,"n":"加 仙草","p":4,"mmid":248613},{"id":48667318,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667306,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271617,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667420,"n":"膠袋","p":1}]}]},{"id":12965897,"cid":1504337,"cat":"鮮果茶。0果醬","n":"芝士芒果雪沙果茶*凍(L)","p":45,"ic":true,"b":{"bi":56498183,"id":12968700,"n":"芝士芒果雪沙果茶*凍(L)","p":0},"groups":[{"id":7258123,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560864,"n":"多糖","p":0},{"id":48560865,"n":"正常糖","p":0,"def":1},{"id":48560866,"n":"少糖","p":0},{"id":48784828,"n":"半糖","p":0},{"id":48560867,"n":"微糖","p":0},{"id":48560868,"n":"走糖","p":0}]},{"id":7258566,"n":"*奶蓋分裝杯*","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562622,"n":"*奶蓋分裝杯*","p":2}]},{"id":7271558,"n":"配料選項 6 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667283,"n":"加 晶球","p":4,"mmid":248611},{"id":48667289,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667292,"n":"加 仙草","p":4,"mmid":248613},{"id":48667295,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667286,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271612,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667415,"n":"膠袋","p":1}]}]},{"id":12965898,"cid":1504337,"cat":"鮮果茶。0果醬","n":"茉莉芒芒甘露*凍(M+)","p":35,"ic":true,"b":{"bi":56498203,"id":12968701,"n":"茉莉芒芒甘露*凍(M+)","p":0},"groups":[{"id":7258124,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560869,"n":"多糖","p":0},{"id":48560870,"n":"正常糖","p":0,"def":1},{"id":48560871,"n":"少糖","p":0},{"id":48784829,"n":"半糖","p":0},{"id":48560872,"n":"微糖","p":0},{"id":48560873,"n":"走糖","p":0}]},{"id":7271568,"n":"配料選項 7 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667330,"n":"加 晶球","p":4,"mmid":248611},{"id":48667332,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667334,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667336,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271611,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667414,"n":"膠袋","p":1}]}]},{"id":12965899,"cid":1504337,"cat":"鮮果茶。0果醬","n":"西瓜奶烏龍*凍(M+)","p":35,"ic":true,"b":{"bi":56498219,"id":12968702,"n":"西瓜奶烏龍*凍(M+)","p":0},"groups":[{"id":7258133,"n":"冰量選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560902,"n":"正常冰","p":0,"def":1},{"id":48560908,"n":"少冰","p":0},{"id":48560914,"n":"走冰","p":0}]},{"id":7258134,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560920,"n":"多糖","p":0},{"id":48560926,"n":"正常糖","p":0,"def":1},{"id":48560932,"n":"少糖","p":0},{"id":48784833,"n":"半糖","p":0},{"id":48560938,"n":"微糖","p":0},{"id":48560944,"n":"走糖","p":0}]},{"id":7258579,"n":"轉奶選項","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48562635,"n":"轉-燕麥奶","p":3,"mmid":248791}]},{"id":7271569,"n":"配料選項 7 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667331,"n":"加 晶球","p":4,"mmid":248611},{"id":48667333,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667335,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667337,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271614,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667417,"n":"膠袋","p":1}]}]},{"id":12965900,"cid":1504337,"cat":"鮮果茶。0果醬","n":"西瓜烏龍+晶球*凍(L)","p":35,"ic":true,"b":{"bi":56498236,"id":12968703,"n":"西瓜烏龍+晶球*凍(L)","p":0},"groups":[{"id":7258135,"n":"冰量選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560903,"n":"正常冰","p":0,"def":1},{"id":48560909,"n":"少冰","p":0},{"id":48560915,"n":"走冰","p":0}]},{"id":7258136,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560921,"n":"多糖","p":0},{"id":48560927,"n":"正常糖","p":0,"def":1},{"id":48560933,"n":"少糖","p":0},{"id":48784834,"n":"半糖","p":0},{"id":48560939,"n":"微糖","p":0},{"id":48560945,"n":"走糖","p":0}]},{"id":7271551,"n":"配料選項 4 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667240,"n":"走晶球","p":0},{"id":48667248,"n":"走晶球轉蘆薈","p":0},{"id":48667256,"n":"加 晶球","p":4,"mmid":248611},{"id":48667260,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667244,"n":"加 仙草","p":4,"mmid":248613},{"id":48667252,"n":"加 黃金珍珠","p":4,"mmid":248615}]},{"id":7271613,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667416,"n":"膠袋","p":1}]}]},{"id":12965901,"cid":1504337,"cat":"鮮果茶。0果醬","n":"蜜柑百香烏龍+晶球*凍(L)","p":35,"ic":true,"b":{"bi":56498248,"id":12968704,"n":"蜜柑百香烏龍+晶球*凍(L)","p":0},"groups":[{"id":7258137,"n":"冰量選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560904,"n":"正常冰","p":0,"def":1},{"id":48560910,"n":"少冰","p":0},{"id":48560916,"n":"走冰","p":0}]},{"id":7258138,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560922,"n":"多糖","p":0},{"id":48560928,"n":"正常糖","p":0,"def":1},{"id":48560934,"n":"少糖","p":0},{"id":48784835,"n":"半糖","p":0},{"id":48560940,"n":"微糖","p":0},{"id":48560946,"n":"走糖","p":0}]},{"id":7271548,"n":"配料選項 4 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667237,"n":"走晶球","p":0},{"id":48667245,"n":"走晶球轉蘆薈","p":0},{"id":48667253,"n":"加 晶球","p":4,"mmid":248611},{"id":48667257,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667241,"n":"加 仙草","p":4,"mmid":248613},{"id":48667249,"n":"加 黃金珍珠","p":4,"mmid":248615}]},{"id":7271579,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667382,"n":"膠袋","p":1}]}]},{"id":12965902,"cid":1504337,"cat":"鮮果茶。0果醬","n":"鮮葡萄綠茶+蘆薈*凍(L)","p":35,"ic":true,"b":{"bi":56498298,"id":12968705,"n":"鮮葡萄綠茶+蘆薈*凍(L)","p":0},"groups":[{"id":7258139,"n":"冰量選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560905,"n":"正常冰","p":0,"def":1},{"id":48560911,"n":"少冰","p":0},{"id":48560917,"n":"走冰","p":0}]},{"id":7258140,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560923,"n":"多糖","p":0},{"id":48560929,"n":"正常糖","p":0,"def":1},{"id":48560935,"n":"少糖","p":0},{"id":48784836,"n":"半糖","p":0},{"id":48560941,"n":"微糖","p":0},{"id":48560947,"n":"走糖","p":0}]},{"id":7271547,"n":"配料選項 3 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667230,"n":"走蘆薈","p":0},{"id":48667233,"n":"走蘆薈轉晶球","p":0},{"id":48667235,"n":"加 晶球","p":4,"mmid":248611},{"id":48667232,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667234,"n":"加 仙草","p":4,"mmid":248613},{"id":48667231,"n":"加 黃金珍珠","p":4,"mmid":248615}]},{"id":7271578,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667381,"n":"膠袋","p":1}]}]},{"id":12965903,"cid":1504337,"cat":"鮮果茶。0果醬","n":"香橙柚綠茶+晶球*凍(L)","p":35,"ic":true,"b":{"bi":56498332,"id":12968706,"n":"香橙柚綠茶+晶球*凍(L)","p":0},"groups":[{"id":7258141,"n":"冰量選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560906,"n":"正常冰","p":0,"def":1},{"id":48560912,"n":"少冰","p":0},{"id":48560918,"n":"走冰","p":0}]},{"id":7258142,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560924,"n":"多糖","p":0},{"id":48560930,"n":"正常糖","p":0,"def":1},{"id":48560936,"n":"少糖","p":0},{"id":48784837,"n":"半糖","p":0},{"id":48560942,"n":"微糖","p":0},{"id":48560948,"n":"走糖","p":0}]},{"id":7271550,"n":"配料選項 4 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667239,"n":"走晶球","p":0},{"id":48667247,"n":"走晶球轉蘆薈","p":0},{"id":48667255,"n":"加 晶球","p":4,"mmid":248611},{"id":48667259,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667243,"n":"加 仙草","p":4,"mmid":248613},{"id":48667251,"n":"加 黃金珍珠","p":4,"mmid":248615}]},{"id":7271581,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667384,"n":"膠袋","p":1}]}]},{"id":12965904,"cid":1504337,"cat":"鮮果茶。0果醬","n":"芒果綠茶+晶球*凍(L)","p":35,"ic":true,"b":{"bi":56498413,"id":12968707,"n":"芒果綠茶+晶球*凍(L)","p":0},"groups":[{"id":7258143,"n":"冰量選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560907,"n":"正常冰","p":0,"def":1},{"id":48560913,"n":"少冰","p":0},{"id":48560919,"n":"走冰","p":0}]},{"id":7258144,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560925,"n":"多糖","p":0},{"id":48560931,"n":"正常糖","p":0,"def":1},{"id":48560937,"n":"少糖","p":0},{"id":48784838,"n":"半糖","p":0},{"id":48560943,"n":"微糖","p":0},{"id":48560949,"n":"走糖","p":0}]},{"id":7271549,"n":"配料選項 4 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667238,"n":"走晶球","p":0},{"id":48667246,"n":"走晶球轉蘆薈","p":0},{"id":48667254,"n":"加 晶球","p":4,"mmid":248611},{"id":48667258,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667242,"n":"加 仙草","p":4,"mmid":248613},{"id":48667250,"n":"加 黃金珍珠","p":4,"mmid":248615}]},{"id":7271580,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667383,"n":"膠袋","p":1}]}]},{"id":12965905,"cid":1504338,"cat":"乳酪。沙冰","n":"火龍葡萄優格+晶球*凍(L+)","p":45,"ic":true,"b":{"bi":56505626,"id":12968708,"n":"火龍葡萄優格+晶球*凍(L+)","p":0},"groups":[{"id":7258125,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560874,"n":"多糖","p":0},{"id":48560875,"n":"正常糖","p":0,"def":1},{"id":48560876,"n":"少糖","p":0},{"id":48784830,"n":"半糖","p":0},{"id":48560877,"n":"微糖","p":0},{"id":48560878,"n":"走糖","p":0}]},{"id":7271556,"n":"配料選項 5 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667269,"n":"走晶球8成滿","p":0},{"id":48667272,"n":"走晶球轉蘆薈","p":0},{"id":48667275,"n":"加 晶球","p":4,"mmid":248611},{"id":48667278,"n":"加 蘆薈","p":4,"mmid":248612}]},{"id":7271575,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667378,"n":"膠袋","p":1}]}]},{"id":12965906,"cid":1504338,"cat":"乳酪。沙冰","n":"原粒草莓優格+晶球*凍(L+)","p":45,"ic":true,"b":{"bi":56505644,"id":12968709,"n":"原粒草莓優格+晶球*凍(L+)","p":0},"groups":[{"id":7258126,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560879,"n":"多糖","p":0},{"id":48560880,"n":"正常糖","p":0,"def":1},{"id":48560881,"n":"少糖","p":0},{"id":48784831,"n":"半糖","p":0},{"id":48560882,"n":"微糖","p":0},{"id":48560883,"n":"走糖","p":0}]},{"id":7271555,"n":"配料選項 5 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667268,"n":"走晶球8成滿","p":0},{"id":48667271,"n":"走晶球轉蘆薈","p":0},{"id":48667274,"n":"加 晶球","p":4,"mmid":248611},{"id":48667277,"n":"加 蘆薈","p":4,"mmid":248612}]},{"id":7271574,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667377,"n":"膠袋","p":1}]}]},{"id":12965907,"cid":1504338,"cat":"乳酪。沙冰","n":"芒果果粒優格+晶球*凍(L+)","p":45,"ic":true,"b":{"bi":56505659,"id":12968710,"n":"芒果果粒優格+晶球*凍(L+)","p":0},"groups":[{"id":7258127,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560884,"n":"多糖","p":0},{"id":48560885,"n":"正常糖","p":0,"def":1},{"id":48560886,"n":"少糖","p":0},{"id":48784832,"n":"半糖","p":0},{"id":48560887,"n":"微糖","p":0},{"id":48560888,"n":"走糖","p":0}]},{"id":7271557,"n":"配料選項 5 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667270,"n":"走晶球8成滿","p":0},{"id":48667273,"n":"走晶球轉蘆薈","p":0},{"id":48667276,"n":"加 晶球","p":4,"mmid":248611},{"id":48667279,"n":"加 蘆薈","p":4,"mmid":248612}]},{"id":7271577,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667380,"n":"膠袋","p":1}]}]},{"id":12965908,"cid":1504339,"cat":"特調。茶","n":"桂釀烏龍","p":28,"ic":true,"b":{"bi":56505673,"id":12968711,"n":"桂釀烏龍","p":0},"groups":[{"id":7337328,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":49008528,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":49008529,"n":"凍(L) - 少冰","p":0},{"id":49008530,"n":"凍(L) - 走冰","p":0},{"id":49008531,"n":"熱(M)","p":0}]},{"id":7271562,"n":"配料選項 6 (可選兩款)","req":true,"type":"multiple","min":0,"max":2,"opts":[{"id":48667300,"n":"加 晶球","p":4,"mmid":248611},{"id":48667308,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667312,"n":"加 仙草","p":4,"mmid":248613},{"id":48667316,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667304,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271576,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667379,"n":"膠袋","p":1}]}]},{"id":12965909,"cid":1504340,"cat":"經典奶茶","n":"經典 圓圓混珠奶茶(奶精)","p":26,"ic":true,"b":{"bi":56505686,"id":12968712,"n":"經典 圓圓混珠奶茶(奶精)","p":0},"groups":[{"id":7258071,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560544,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560565,"n":"凍(L) - 少冰","p":0},{"id":48560586,"n":"凍(L) - 走冰","p":0},{"id":48560523,"n":"熱(M)","p":0}]},{"id":7258072,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560607,"n":"多糖","p":0},{"id":48560628,"n":"正常糖","p":0,"def":1},{"id":48560649,"n":"少糖","p":0},{"id":48784817,"n":"半糖","p":0},{"id":48560670,"n":"微糖","p":0},{"id":48560691,"n":"走糖","p":0}]},{"id":7271572,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667347,"n":"加 晶球","p":4,"mmid":248611},{"id":48667356,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667365,"n":"加 仙草","p":4,"mmid":248613},{"id":48667353,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48667362,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667350,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48667359,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271583,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667386,"n":"膠袋","p":1}]},{"id":7337337,"n":"奶精改碼","req":false,"type":"single","min":0,"max":1,"opts":[{"id":49008556,"n":"少奶","p":0},{"id":49008559,"n":"多奶","p":0}]}]},{"id":12965910,"cid":1504340,"cat":"經典奶茶","n":"經典 圓圓混珠奶綠(奶精)","p":26,"ic":true,"b":{"bi":56505697,"id":12968713,"n":"經典 圓圓混珠奶綠(奶精)","p":0},"groups":[{"id":7258073,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560545,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560566,"n":"凍(L) - 少冰","p":0},{"id":48560587,"n":"凍(L) - 走冰","p":0},{"id":48560524,"n":"熱(M)","p":0}]},{"id":7258074,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560608,"n":"多糖","p":0},{"id":48560629,"n":"正常糖","p":0,"def":1},{"id":48560650,"n":"少糖","p":0},{"id":48784818,"n":"半糖","p":0},{"id":48560671,"n":"微糖","p":0},{"id":48560692,"n":"走糖","p":0}]},{"id":7271571,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667346,"n":"加 晶球","p":4,"mmid":248611},{"id":48667355,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667364,"n":"加 仙草","p":4,"mmid":248613},{"id":48667352,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48667361,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667349,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48667358,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271582,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667385,"n":"膠袋","p":1}]},{"id":7337336,"n":"奶精改碼","req":false,"type":"single","min":0,"max":1,"opts":[{"id":49008555,"n":"少奶","p":0},{"id":49008558,"n":"多奶","p":0}]}]},{"id":12965911,"cid":1504340,"cat":"經典奶茶","n":"經典 黑糖珍珠奶茶(奶精)","p":26,"ic":true,"b":{"bi":56505713,"id":12968714,"n":"經典 黑糖珍珠奶茶(奶精)","p":0},"groups":[{"id":7258096,"n":"溫度 & 冰量選項 (1)","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560761,"n":"凍(L) - 正常冰","p":0,"def":1},{"id":48560762,"n":"凍(L) - 少冰","p":0},{"id":48560760,"n":"凍(L) - 走冰","p":0},{"id":48560759,"n":"熱(M)","p":0}]},{"id":7258097,"n":"甜度選項","req":true,"type":"single","min":1,"max":1,"opts":[{"id":48560765,"n":"多糖","p":0},{"id":48560767,"n":"正常糖","p":0,"def":1},{"id":48560764,"n":"少糖","p":0},{"id":48784819,"n":"半糖","p":0},{"id":48560766,"n":"微糖","p":0},{"id":48560763,"n":"走糖","p":0}]},{"id":7271573,"n":"配料選項 2 (可選一款)","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667348,"n":"加 晶球","p":4,"mmid":248611},{"id":48667357,"n":"加 蘆薈","p":4,"mmid":248612},{"id":48667366,"n":"加 仙草","p":4,"mmid":248613},{"id":48667354,"n":"加 圓圓混珠","p":4,"mmid":248614},{"id":48667363,"n":"加 黃金珍珠","p":4,"mmid":248615},{"id":48667351,"n":"加 黑糖珍珠","p":4,"mmid":248617},{"id":48667360,"n":"加 燕麥顆粒","p":4,"mmid":248616}]},{"id":7271584,"n":"膠袋","req":false,"type":"single","min":0,"max":1,"opts":[{"id":48667387,"n":"膠袋","p":1}]},{"id":7337338,"n":"奶精改碼","req":false,"type":"single","min":0,"max":1,"opts":[{"id":49008557,"n":"少奶","p":0},{"id":49008560,"n":"多奶","p":0}]}]}]};
+
+    // 內建 3 組獨立最愛（均可直接改杯數、一鍵落單、或加入待送清單混搭）
+    const DEFAULT_FAVORITES = [
+      {
+        id: 'fav-wkc-oolong',
+        builtin: true,
+        badge: '⚡ 最愛 #1',
+        label: '山嶺烏鮮奶茶',
+        productId: 12965881,
+        categoryId: 1504335,
+        productName: '山嶺烏鮮奶茶',
+        bundledUid: 56497408,
+        subProductId: 12968684,
+        subItemName: '山嶺烏鮮奶茶',
+        unitPrice: 33,
+        quantity: 2,
+        modifiers: [
+          { groupId: 7258061, id: 48560560, p: 0, n: '凍(L) - 少冰', q: 1 },
+          { groupId: 7258062, id: 48560686, p: 0, n: '走糖', q: 1 },
+          { groupId: 7271463, id: 48666968, p: 4, n: '加 晶球', q: 1, mmid: 248611 },
+        ],
+      },
+      {
+        id: 'fav-wkc-buckwheat-pearl',
+        builtin: true,
+        badge: '🧋 最愛 #2',
+        label: '蕎麥紅鮮奶茶（加晶球）',
+        productId: 12965877,
+        categoryId: 1504335,
+        productName: '蕎麥紅鮮奶茶',
+        bundledUid: 56497018,
+        subProductId: 12968680,
+        subItemName: '蕎麥紅鮮奶茶',
+        unitPrice: 33,
+        quantity: 1,
+        modifiers: [
+          { groupId: 7258053, id: 48560556, p: 0, n: '凍(L) - 少冰', q: 1 },
+          { groupId: 7258054, id: 48560682, p: 0, n: '走糖', q: 1 },
+          { groupId: 7271465, id: 48666970, p: 4, n: '加 晶球', q: 1, mmid: 248611 },
+        ],
+      },
+      {
+        id: 'fav-wkc-buckwheat-noice',
+        builtin: true,
+        badge: '🧊 最愛 #3',
+        label: '蕎麥紅鮮奶茶（走冰）',
+        productId: 12965877,
+        categoryId: 1504335,
+        productName: '蕎麥紅鮮奶茶',
+        bundledUid: 56497018,
+        subProductId: 12968680,
+        subItemName: '蕎麥紅鮮奶茶',
+        unitPrice: 29,
+        quantity: 1,
+        modifiers: [
+          { groupId: 7258053, id: 48560577, p: 0, n: '凍(L) - 走冰', q: 1 },
+          { groupId: 7258054, id: 48560682, p: 0, n: '走糖', q: 1 },
+        ],
+      },
+    ];
+
+    // App State
+    let favorites = loadFavorites();
+    let wantUtensils = loadUtensilsPref();
+    let tray = []; // 多杯待送清單
+    let activeCategory = 'ALL';
+    let menuSearch = '';
+
+    // Customizer Sheet State
+    let editingProduct = null;
+    let editingSelections = {}; // groupId -> Set(optId)
+    let editingQty = 1;
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FAVS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+      return JSON.parse(JSON.stringify(DEFAULT_FAVORITES));
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(STORAGE_FAVS_KEY, JSON.stringify(favorites));
+      } catch {}
+    }
+
+    function loadUtensilsPref() {
+      try {
+        const v = localStorage.getItem(STORAGE_UTENSILS_KEY);
+        return v === null ? true : v === '1';
+      } catch {
+        return true;
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function buildOrderPayload(items, label = '圓圓小姐快速落單') {
+      return {
+        id: 'lb-order-' + Date.now(),
+        label,
+        storeUrl: STORE_URL,
+        storeName: STORE_NAME,
+        restaurantId: RESTAURANT_ID,
+        utensils: wantUtensils,
+        stopAt: 'cart',
+        items: items.map((it) => ({
+          productId: it.productId,
+          categoryId: it.categoryId,
+          productName: it.productName,
+          bundledUid: it.bundledUid,
+          subProductId: it.subProductId,
+          subItemName: it.subItemName || it.productName,
+          unitPrice: it.unitPrice,
+          quantity: Math.max(1, Number(it.quantity) || 1),
+          modifiers: (it.modifiers || []).map((m) => ({
+            id: m.id,
+            p: m.p || 0,
+            n: m.n,
+            q: m.q || 1,
+            ...(m.mmid != null ? { mmid: m.mmid } : {}),
+          })),
+        })),
+      };
+    }
+
+    function buildTriggerUrl(payload) {
+      const encoded = encodeURIComponent(btoa(encodeURIComponent(JSON.stringify(payload))));
+      return STORE_URL + '?lb_order=' + encoded;
+    }
+
+    function launchOrder(items, label) {
+      if (!items || !items.length) return;
+      const payload = buildOrderPayload(items, label);
+      const url = buildTriggerUrl(payload);
+      const cups = items.reduce((s, x) => s + (Number(x.quantity) || 1), 0);
+      const total = items.reduce((s, x) => s + (Number(x.unitPrice) || 0) * (Number(x.quantity) || 1), 0);
+      showToast('正在跳轉 Eats365（' + cups + ' 杯 · $' + total + '）…');
+      updatePayloadPreview(payload);
+      setTimeout(() => {
+        window.location.href = url;
+      }, 180);
+    }
+
+    /**
+     * 萬用自包含 iOS Chrome Bookmarklet (v2.1)：
+     * - 優先讀取網址 ?lb_order= 參數（防 Eats365 路由清空 Hash）及 #ladybobo_order=，只需存一次書籤即可自動支援所有最愛、自選飲品及多杯混搭！
+     * - 若用戶喺冇參數嘅情況下直接點書籤，則預設使用目前第一位最愛。
+     */
+    function buildBookmarklet(fallbackPayload) {
+      const fallbackJson = JSON.stringify(fallbackPayload).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const runner = [
+        `(async function(){`,
+        `var FB=JSON.parse('${fallbackJson}'),P=FB;`,
+        `var qp=new URLSearchParams(location.search||'').get('lb_order');`,
+        `var hm=(location.hash||'').match(/ladybobo_order=([^&]+)/);`,
+        `if(qp){try{P=JSON.parse(decodeURIComponent(atob(qp)));}catch(e){}}else if(hm){try{P=JSON.parse(decodeURIComponent(atob(decodeURIComponent(hm[1]))));}catch(e){}}`,
+        `if(window.__LADYBOBO_RUN__){window.__LADYBOBO_RUN__(P);return;}`,
+        `if(location.hostname!=='app.eats365pos.com'||!location.pathname.startsWith('/hk/tc/ladybobohk')){alert('請先由控制台跳轉到圓圓小姐 Eats365 頁面再點選此書籤。');return;}`,
+        `var K='b466d7a0_773a_496c_8913_ed30c8efb641-3-HK',SH='session-856842167747d70cb5e4a8aca7150dd9eab674ea';`,
+        `var hud=function(m,c){var e=document.getElementById('lb-bm-hud')||document.createElement('div');e.id='lb-bm-hud';e.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;max-width:92vw;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.94);box-shadow:0 10px 28px rgba(15,23,42,.18);font:600 13.5px/1.4 -apple-system,PingFang HK,sans-serif;color:#0F172A;border-left:4px solid '+(c||'#007AFF');e.textContent=m;if(!e.parentNode)document.body.appendChild(e);};`,
+        `try{`,
+        `var items=Array.isArray(P.items)&&P.items.length?P.items:[{productId:P.eats365.productId,categoryId:P.eats365.categoryId,productName:P.productName,bundledUid:P.eats365.bundledUid,subProductId:P.eats365.subProductId,subItemName:P.subItemName||P.productName,quantity:P.quantity||2,modifiers:P.eats365.modifiers}];`,
+        `var rc=P.restaurantId||(P.eats365&&P.eats365.restaurantId)||'HK101341',ut=P.utensils!==false,sn=P.storeName||'圓圓小姐 (西九龍中心)';`,
+        `var totQ=items.reduce(function(s,x){return s+Math.max(1,Number(x.quantity)||1);},0);`,
+        `var raw=localStorage.getItem(K),cur=raw?JSON.parse(raw):null,ci=(cur&&cur.cart&&cur.cart.ci)||(cur&&cur.ci)||[];`,
+        `if(ci.length>0){`,
+        `var eq=ci.reduce(function(s,x){return s+(Number(x.q)||1);},0);`,
+        `if(location.pathname.includes('/cart')&&ut&&eq===totQ){var cb=document.querySelector('label.toggle input[type="checkbox"],div[view="cart"] input[type="checkbox"],input[type="checkbox"]');if(cb&&!cb.checked){(cb.closest('label.toggle')?.querySelector('span.slider')||cb.closest('label')||cb.parentElement||cb).click();}hud('購物車已備妥 '+totQ+' 杯＋餐具 ON，請核對後手動結帳。','#10B981');return;}`,
+        `hud('偵測到購物車已有 '+eq+' 件飲品，為免重複落單已安全暫停，請先檢查。','#F59E0B');return;`,
+        `}`,
+        `var u=new URL(location.href);if(u.searchParams.has('lb_order')||u.hash.includes('ladybobo_order=')){u.searchParams.delete('lb_order');u.hash='';history.replaceState(null,'',u.pathname+u.search);}`,
+        `hud('v2.1 直塞：檢查營業狀態與庫存…','#007AFF');`,
+        `var isM=!!(document.querySelector('link[href*="mobile.min."]')||document.querySelector('div[view]')||/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent));`,
+        `var s=localStorage.getItem('session');`,
+        `if(!s){if(isM){try{var sr=await fetch('/hk/web-api/user/session/create',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(function(r){return r.json();});s=sr[SH]||(sr.body&&sr.body.session)||sr.session;}catch(e){}}if(!s)s=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+'-lb').toUpperCase();localStorage.setItem('session',s);}`,
+        `var h={'content-type':'application/json',info:btoa(JSON.stringify({c:'HK',l:'tc',p:'ladybobohk',o:'b466d7a0_773a_496c_8913_ed30c8efb641-3',t:'multiple',rc:rc,if:false,hm:location.hostname,im:isM,identifier:s}))};h[SH]=s;`,
+        `var dj=await fetch('/hk/web-api/restaurant/details/get',{method:'POST',headers:h,body:'{}'}).then(function(r){return r.json();});`,
+        `var rt=dj&&dj.restaurant,op=(rt&&rt.operation)||{},pk=(rt&&rt.orderMode&&rt.orderMode.pickup)||{};`,
+        `if(!rt||rt.isLicenseActive===false||op.isOnline===false||op.isStarted===false||pk.enabled===false||pk.available===false){hud(sn+' 目前休息中或暫停外賣自取，已安全中止。','#F59E0B');return;}`,
+        `if(Array.isArray(op.operationPeriod)&&op.operationPeriod.length){try{var ps=new Intl.DateTimeFormat('en-GB',{timeZone:rt.timezone||'Asia/Hong_Kong',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()),wm={Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7},dn=wm[ps.find(function(x){return x.type==='weekday';}).value],nh=Number(ps.find(function(x){return x.type==='hour';}).value),nm=Number(ps.find(function(x){return x.type==='minute';}).value),nowM=(nh===24?0:nh)*60+nm,td=op.operationPeriod.find(function(d){return Number(d.dayOfWeek)===dn;}),prs=(td&&td.period)||[];if(prs.length&&!prs.some(function(p){var o=p.openingTime.split(':').map(Number),c=p.closingTime.split(':').map(Number);return nowM>=o[0]*60+o[1]&&nowM<c[0]*60+c[1];})){hud(sn+' 現為非營業時段（今日：'+prs.map(function(p){return p.openingTime+'-'+p.closingTime;}).join('/')+'），已安全中止。','#F59E0B');return;}}catch(e){}}`,
+        `var rp=(rt.remaining_quantity&&rt.remaining_quantity.product)||{},rm=(rt.remaining_quantity&&rt.remaining_quantity.master_modifier)||{},pn={},mn={};`,
+        `items.forEach(function(it){var q=Math.max(1,Number(it.quantity)||1);pn[it.productId]=(pn[it.productId]||0)+q;if(it.subProductId)pn[it.subProductId]=(pn[it.subProductId]||0)+q;(it.modifiers||[]).forEach(function(m){if(m.mmid!=null)mn[m.mmid]=(mn[m.mmid]||0)+(m.q||1)*q;});});`,
+        `for(var pk2 in pn){var r1=rp[String(pk2)];if(typeof r1==='number'&&r1>=0&&r1<pn[pk2]){hud('部分飲品目前售罄或庫存不足，已安全中止。','#F59E0B');return;}}`,
+        `for(var mk in mn){var r2=rm[String(mk)];if(typeof r2==='number'&&r2>=0&&r2<mn[mk]){hud('部分配料目前售罄或庫存不足，已安全中止。','#F59E0B');return;}}`,
+        `hud('v2.1 直塞：正在組裝 '+totQ+' 杯飲品…','#007AFF');`,
+        `var now=Date.now(),ciP=items.map(function(it,idx){var rid=crypto.randomUUID?crypto.randomUUID():'lb-'+now+'-'+idx;var ms=(it.modifiers||[]).map(function(m){return{id:m.id,p:m.p||0,n:m.n,q:m.q||1};});return{id:it.productId,rid:rid,cid:it.categoryId,n:it.productName,q:Math.max(1,Number(it.quantity)||1),r:'',ic:true,b:[{ref:now+idx,bi:it.bundledUid,id:it.subProductId,q:1,r:'',n:it.subItemName||it.productName,m:ms}],ja:true};});`,
+        `var cj=await fetch('/hk/web-api/order/calculate',{method:'POST',headers:h,body:JSON.stringify({cart:{o:'pickup',t:0,bi:{},r:{},ci:ciP},option:{isMenuPage:false,bundlePromotion:true}})}).then(function(r){return r.json();});`,
+        `var c=cj&&cj.body&&cj.body.c;if(!c||!c.ci||!c.ci.length){throw new Error('計價回傳異常');}`,
+        `if(c.ci.some(function(x){return x.ia===false;})){hud('部分飲品目前無法供應，已安全中止。','#F59E0B');return;}`,
+        `var dr=Object.assign({},c.r||{},rt);`,
+        `var val=isM?{cart:{o:c.o||'pickup',t:0,bi:{fp:c.bi.fp,df:c.bi.df||0,tp:c.bi.tp,d:c.bi.d||0},r:c.r,cutlery:ut,partySize:c.partySize||1,ci:c.ci,pointRedemption:[],coupons:[]},freeItemList:[]}:{ci:c.ci,freeItems:c.freeItems||[],giveAwayProductSelections:[],handledRedemptionTokens:{},o:c.o||'pickup',t:0,bi:{fp:c.bi.fp,df:c.bi.df||0,tp:c.bi.tp,d:c.bi.d||0,surcharges:[]},r:dr,pointEquivalentAmount:0,pointRedemption:[],coupons:[]};`,
+        `localStorage.setItem(K,JSON.stringify(val));`,
+        `hud('已備妥 '+totQ+' 杯（$'+Number(c.bi.tp).toFixed(2)+'）'+(ut?'＋餐具 ON':'')+'，前往購物車…','#10B981');`,
+        `location.href='/hk/tc/ladybobohk/cart';`,
+        `}catch(err){hud('自動落單已安全停手：'+(err&&err.message?err.message:err),'#EF4444');}`,
+        `})();`,
+      ].join('');
+      return 'javascript:' + runner;
+    }
+
+    function updateUtensilsUI() {
+      const btn = document.getElementById('btnToggleUtensils');
+      btn.classList.toggle('on', wantUtensils);
+      btn.textContent = wantUtensils ? '🥢 要餐具' : '🥢 免餐具';
+      updatePayloadPreview();
+    }
+
+    function updatePayloadPreview(customPayload) {
+      const targetPayload = customPayload || (tray.length ? buildOrderPayload(tray, '待送清單') : buildOrderPayload([favorites[0]], favorites[0]?.label));
+      document.getElementById('payloadPreview').textContent = JSON.stringify(targetPayload, null, 2);
+    }
+
+    // ---------- Render Tab 1: Favorites ----------
+    function renderFavorites() {
+      const wrap = document.getElementById('favoritesContainer');
+      wrap.innerHTML = '';
+
+      favorites.forEach((fav, idx) => {
+        const card = document.createElement('article');
+        card.className = 'glass-card';
+        const subTotal = fav.unitPrice * fav.quantity;
+
+        const tagsHtml = (fav.modifiers || [])
+          .map((m) => `<span class="mod-tag${m.p > 0 ? ' accent' : ''}">${escapeHtml(m.n)}${m.p > 0 ? ' +$' + m.p : ''}</span>`)
+          .join('') || '<span class="mod-tag">原味預設</span>';
+
+        card.innerHTML = `
+          <div class="card-eyebrow">
+            <span class="badge-pill${fav.builtin ? '' : ' blue'}">${escapeHtml(fav.badge || '★ 自訂最愛')}</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="badge-lock">${wantUtensils ? '要餐具' : '免餐具'}</span>
+              ${fav.builtin ? '' : '<button class="del-fav-btn" data-act="del" title="刪除此最愛">✕</button>'}
+            </div>
+          </div>
+          <div class="drink-header">
+            <div>
+              <div class="drink-name">${escapeHtml(fav.label || fav.productName)}</div>
+              <div class="drink-sub">${escapeHtml(fav.productName)} · 西九龍中心</div>
+            </div>
+            <div class="price-block">
+              <div class="price-total">$${subTotal}</div>
+              <div class="price-unit">$${fav.unitPrice} × ${fav.quantity} 杯</div>
+            </div>
+          </div>
+          <div class="tag-row">${tagsHtml}</div>
+          <div class="fav-controls">
+            <div class="qty-stepper">
+              <button class="step-btn" data-act="minus" aria-label="減一杯">−</button>
+              <span class="step-val">${fav.quantity}</span>
+              <button class="step-btn" data-act="plus" aria-label="加一杯">+</button>
+            </div>
+            <button class="cta-primary" data-act="go">⚡ 一鍵落單 ($${subTotal})</button>
+            <button class="cta-tray" data-act="tray">＋ 混搭</button>
+          </div>
+        `;
+
+        card.querySelector('[data-act="minus"]').onclick = () => {
+          if (fav.quantity > 1) {
+            fav.quantity -= 1;
+            saveFavorites();
+            renderFavorites();
+          }
+        };
+        card.querySelector('[data-act="plus"]').onclick = () => {
+          if (fav.quantity < 20) {
+            fav.quantity += 1;
+            saveFavorites();
+            renderFavorites();
+          }
+        };
+        card.querySelector('[data-act="go"]').onclick = () => {
+          launchOrder([fav], fav.label || fav.productName);
+        };
+        card.querySelector('[data-act="tray"]').onclick = () => {
+          addItemToTray({ ...fav });
+        };
+        const delBtn = card.querySelector('[data-act="del"]');
+        if (delBtn) {
+          delBtn.onclick = () => {
+            favorites.splice(idx, 1);
+            saveFavorites();
+            renderFavorites();
+            showToast('已刪除最愛：' + (fav.label || fav.productName));
+          };
+        }
+        wrap.appendChild(card);
+      });
+      updatePayloadPreview();
+    }
+
+    // ---------- Multi-Cup Tray ----------
+    function makeItemKey(it) {
+      const modSig = (it.modifiers || []).map((m) => m.id).sort((a, b) => a - b).join(',');
+      return it.productId + ':' + modSig;
+    }
+
+    function addItemToTray(item) {
+      const key = makeItemKey(item);
+      const existing = tray.find((x) => makeItemKey(x) === key);
+      if (existing) {
+        existing.quantity += Math.max(1, Number(item.quantity) || 1);
+      } else {
+        tray.push({
+          ...item,
+          quantity: Math.max(1, Number(item.quantity) || 1),
+          modifiers: (item.modifiers || []).map((m) => ({ ...m })),
+        });
+      }
+      renderTrayBar();
+      showToast('已加入待送清單：' + item.productName + ' × ' + (item.quantity || 1));
+    }
+
+    function renderTrayBar() {
+      const wrap = document.getElementById('trayBarWrap');
+      const totalCups = tray.reduce((s, x) => s + x.quantity, 0);
+      const totalAmt = tray.reduce((s, x) => s + x.unitPrice * x.quantity, 0);
+      wrap.classList.toggle('visible', totalCups > 0);
+      if (totalCups > 0) {
+        document.getElementById('trayTitle').textContent = '待送清單 · ' + totalCups + ' 杯';
+        document.getElementById('traySub').textContent = tray.map((x) => x.productName + '×' + x.quantity).join(' + ');
+        document.getElementById('btnSendTray').textContent = '一鍵塞入 ($' + totalAmt + ') →';
+      }
+      updatePayloadPreview();
+    }
+
+    function openTraySheet() {
+      renderTraySheetBody();
+      document.getElementById('traySheet').classList.add('open');
+    }
+
+    function closeTraySheet() {
+      document.getElementById('traySheet').classList.remove('open');
+    }
+
+    function renderTraySheetBody() {
+      const box = document.getElementById('trayItemsContainer');
+      box.innerHTML = '';
+      if (!tray.length) {
+        box.innerHTML = '<div style="text-align:center;color:#64748B;padding:24px 0;">待送清單暫時無飲品</div>';
+        return;
+      }
+      tray.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'tray-item-row';
+        const modStr = (it.modifiers || []).map((m) => m.n).join(' · ') || '預設';
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <div style="font-size:14.5px;font-weight:700;">${escapeHtml(it.productName)} <span style="color:#EA580C;">$${it.unitPrice * it.quantity}</span></div>
+            <div style="font-size:12px;color:#64748B;margin-top:2px;">${escapeHtml(modStr)}</div>
+          </div>
+          <div class="qty-stepper">
+            <button class="step-btn" data-act="m">−</button>
+            <span class="step-val">${it.quantity}</span>
+            <button class="step-btn" data-act="p">+</button>
+          </div>
+        `;
+        row.querySelector('[data-act="m"]').onclick = () => {
+          if (it.quantity > 1) {
+            it.quantity -= 1;
+          } else {
+            tray.splice(idx, 1);
+          }
+          renderTrayBar();
+          renderTraySheetBody();
+          if (!tray.length) closeTraySheet();
+        };
+        row.querySelector('[data-act="p"]').onclick = () => {
+          it.quantity += 1;
+          renderTrayBar();
+          renderTraySheetBody();
+        };
+        box.appendChild(row);
+      });
+      const totalAmt = tray.reduce((s, x) => s + x.unitPrice * x.quantity, 0);
+      document.getElementById('btnSheetSendTray').textContent = '⚡ 一次過塞入購物車 ($' + totalAmt + ')';
+    }
+
+    // ---------- Render Tab 2: Full Menu ----------
+    function renderCategoryPills() {
+      const box = document.getElementById('catScroller');
+      box.innerHTML = '';
+      const allCats = [{ id: 'ALL', n: '全部 (' + FULL_MENU.products.length + ')' }, ...FULL_MENU.categories];
+      allCats.forEach((c) => {
+        const btn = document.createElement('button');
+        btn.className = 'cat-pill' + (String(activeCategory) === String(c.id) ? ' active' : '');
+        btn.textContent = c.n;
+        btn.onclick = () => {
+          activeCategory = c.id;
+          renderCategoryPills();
+          renderMenuList();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderMenuList() {
+      const box = document.getElementById('menuListContainer');
+      box.innerHTML = '';
+      const kw = menuSearch.trim().toLowerCase();
+      const filtered = FULL_MENU.products.filter((p) => {
+        const matchCat = activeCategory === 'ALL' || String(p.cid) === String(activeCategory);
+        const matchKw = !kw || p.n.toLowerCase().includes(kw) || p.cat.toLowerCase().includes(kw);
+        return matchCat && matchKw;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="glass-card" style="text-align:center;color:#64748B;">找不到符合「' + escapeHtml(menuSearch) + '」嘅飲品</div>';
+        return;
+      }
+
+      filtered.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.className = 'menu-row';
+        btn.innerHTML = `
+          <div style="min-width:0;">
+            <div class="menu-row-name">${escapeHtml(p.n)}</div>
+            <div class="menu-row-cat">${escapeHtml(p.cat)}</div>
+          </div>
+          <div class="menu-row-right">
+            <span class="menu-row-price">$${p.p} 起</span>
+            <span class="menu-row-plus">+</span>
+          </div>
+        `;
+        btn.onclick = () => openCustomizer(p);
+        box.appendChild(btn);
+      });
+    }
+
+    // ---------- Drink Customizer Bottom Sheet ----------
+    function openCustomizer(product) {
+      editingProduct = product;
+      editingQty = 1;
+      editingSelections = {};
+
+      (product.groups || []).forEach((g) => {
+        const set = new Set();
+        if (g.min >= 1 && g.opts && g.opts.length) {
+          const defOpt = g.opts.find((o) => o.def) || g.opts[0];
+          if (defOpt) set.add(defOpt.id);
+        }
+        editingSelections[g.id] = set;
+      });
+
+      document.getElementById('sheetDrinkName').textContent = product.n;
+      document.getElementById('sheetDrinkMeta').textContent = product.cat + ' · 外賣底價 $' + product.p;
+      renderCustomizerGroups();
+      updateCustomizerFooter();
+      document.getElementById('customizerSheet').classList.add('open');
+    }
+
+    function closeCustomizer() {
+      document.getElementById('customizerSheet').classList.remove('open');
+    }
+
+    function renderCustomizerGroups() {
+      const box = document.getElementById('sheetGroupsContainer');
+      box.innerHTML = '';
+      (editingProduct.groups || []).forEach((g) => {
+        const sec = document.createElement('div');
+        const hint = g.min >= 1 ? '必選 1 項' : (g.max > 1 ? '可選最多 ' + g.max + ' 款' : '可選 1 項');
+        sec.innerHTML = `
+          <div class="opt-group-title">
+            <span>${escapeHtml(g.n)}</span>
+            <span class="opt-group-hint">${hint}</span>
+          </div>
+          <div class="opt-grid"></div>
+        `;
+        const grid = sec.querySelector('.opt-grid');
+        const sel = editingSelections[g.id] || new Set();
+
+        (g.opts || []).forEach((o) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'opt-chip' + (sel.has(o.id) ? ' selected' : '');
+          chip.textContent = o.n + (o.p > 0 ? ' +$' + o.p : '');
+          chip.onclick = () => {
+            if (g.type === 'single' || g.max === 1) {
+              if (sel.has(o.id)) {
+                if (g.min === 0) sel.delete(o.id);
+              } else {
+                sel.clear();
+                sel.add(o.id);
+              }
+            } else {
+              if (sel.has(o.id)) {
+                sel.delete(o.id);
+              } else {
+                if (sel.size >= (g.max || 2)) {
+                  showToast(g.n + ' 最多可選 ' + (g.max || 2) + ' 款');
+                  return;
+                }
+                sel.add(o.id);
+              }
+            }
+            renderCustomizerGroups();
+            updateCustomizerFooter();
+          };
+          grid.appendChild(chip);
+        });
+        box.appendChild(sec);
+      });
+    }
+
+    function buildCustomizedItem() {
+      const p = editingProduct;
+      const modifiers = [];
+      let extra = 0;
+      (p.groups || []).forEach((g) => {
+        const sel = editingSelections[g.id] || new Set();
+        (g.opts || []).forEach((o) => {
+          if (sel.has(o.id)) {
+            extra += Number(o.p) || 0;
+            modifiers.push({
+              groupId: g.id,
+              id: o.id,
+              p: o.p || 0,
+              n: o.n,
+              q: 1,
+              ...(o.mmid != null ? { mmid: o.mmid } : {}),
+            });
+          }
+        });
+      });
+      return {
+        productId: p.id,
+        categoryId: p.cid,
+        productName: p.n,
+        bundledUid: p.b?.bi || 0,
+        subProductId: p.b?.id || 0,
+        subItemName: p.b?.n || p.n,
+        unitPrice: (Number(p.p) || 0) + (Number(p.b?.p) || 0) + extra,
+        quantity: editingQty,
+        modifiers,
+      };
+    }
+
+    function updateCustomizerFooter() {
+      const item = buildCustomizedItem();
+      document.getElementById('sheetQtyVal').textContent = String(editingQty);
+      document.getElementById('btnSheetInstantOrder').textContent = '⚡ 立即一鍵落單 ($' + (item.unitPrice * editingQty) + ')';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ---------- Event Listeners ----------
+    document.querySelectorAll('.dock-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.index);
+        const tabId = btn.dataset.tab;
+        document.getElementById('dockPill').style.transform = `translateX(${idx * 100}%)`;
+        document.querySelectorAll('.dock-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+      });
+    });
+
+    document.getElementById('btnToggleUtensils').addEventListener('click', () => {
+      wantUtensils = !wantUtensils;
+      try { localStorage.setItem(STORAGE_UTENSILS_KEY, wantUtensils ? '1' : '0'); } catch {}
+      updateUtensilsUI();
+      renderFavorites();
+      showToast(wantUtensils ? '已設定：要餐具（ON）' : '已設定：免餐具（OFF）');
+    });
+
+    document.getElementById('btnDirectStore').addEventListener('click', () => {
+      window.open(STORE_URL, '_blank', 'noopener');
+    });
+
+    document.getElementById('menuSearchInput').addEventListener('input', (e) => {
+      menuSearch = e.target.value || '';
+      renderMenuList();
+    });
+
+    // Customizer buttons
+    document.getElementById('btnCloseCustomizer').onclick = closeCustomizer;
+    document.getElementById('customizerSheet').addEventListener('click', (e) => {
+      if (e.target.id === 'customizerSheet') closeCustomizer();
+    });
+    document.getElementById('sheetQtyMinus').onclick = () => {
+      if (editingQty > 1) { editingQty -= 1; updateCustomizerFooter(); }
+    };
+    document.getElementById('sheetQtyPlus').onclick = () => {
+      if (editingQty < 20) { editingQty += 1; updateCustomizerFooter(); }
+    };
+    document.getElementById('btnSheetInstantOrder').onclick = () => {
+      const item = buildCustomizedItem();
+      closeCustomizer();
+      launchOrder([item], item.productName);
+    };
+    document.getElementById('btnSheetAddTray').onclick = () => {
+      const item = buildCustomizedItem();
+      addItemToTray(item);
+      closeCustomizer();
+    };
+    document.getElementById('btnSheetSaveFav').onclick = () => {
+      const item = buildCustomizedItem();
+      const shortTag = (item.modifiers || []).find((m) => m.p > 0)?.n || (item.modifiers || [])[0]?.n || '';
+      const fav = {
+        ...item,
+        id: 'fav-custom-' + Date.now(),
+        builtin: false,
+        badge: '★ 自訂最愛',
+        label: shortTag ? item.productName + '（' + shortTag.replace(/^加s*/, '加') + '）' : item.productName,
+      };
+      favorites.push(fav);
+      saveFavorites();
+      renderFavorites();
+      closeCustomizer();
+      showToast('已儲存至「常飲最愛」：' + fav.label);
+    };
+
+    // Tray buttons
+    document.getElementById('btnOpenTraySheet').onclick = openTraySheet;
+    document.getElementById('btnCloseTraySheet').onclick = closeTraySheet;
+    document.getElementById('traySheet').addEventListener('click', (e) => {
+      if (e.target.id === 'traySheet') closeTraySheet();
+    });
+    document.getElementById('btnSendTray').onclick = () => launchOrder(tray, '待送清單');
+    document.getElementById('btnSheetSendTray').onclick = () => { closeTraySheet(); launchOrder(tray, '待送清單'); };
+    document.getElementById('btnClearTray').onclick = () => {
+      tray = [];
+      renderTrayBar();
+      closeTraySheet();
+      showToast('已清空待送清單');
+    };
+
+    // Setup buttons
+    document.getElementById('btnCopyBookmarklet').addEventListener('click', async () => {
+      const payload = tray.length ? buildOrderPayload(tray, '待送清單') : buildOrderPayload([favorites[0]], favorites[0]?.label);
+      try {
+        await navigator.clipboard.writeText(buildBookmarklet(payload));
+        showToast('已複製萬用 iOS Chrome Bookmarklet！');
+      } catch {
+        showToast('複製失敗，請改為手動複製');
+      }
+    });
+
+    document.getElementById('btnCopyHashUrl').addEventListener('click', async () => {
+      const payload = tray.length ? buildOrderPayload(tray, '待送清單') : buildOrderPayload([favorites[0]], favorites[0]?.label);
+      try {
+        await navigator.clipboard.writeText(buildTriggerUrl(payload));
+        showToast('已複製目前訂單一鍵連結！');
+      } catch {
+        showToast('複製失敗，請改為手動複製');
+      }
+    });
+
+    document.getElementById('btnResetFavorites').addEventListener('click', () => {
+      favorites = JSON.parse(JSON.stringify(DEFAULT_FAVORITES));
+      saveFavorites();
+      renderFavorites();
+      showToast('已恢復內建 3 組預設最愛！');
+    });
+
+    // Boot
+    updateUtensilsUI();
+    renderFavorites();
+    renderCategoryPills();
+    renderMenuList();
+    renderTrayBar();
+  </script>
+</body>
+</html>
