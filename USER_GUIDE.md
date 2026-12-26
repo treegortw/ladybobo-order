@@ -3,9 +3,9 @@
 本套件專為 **圓圓小姐 Lady Bobo（西九龍中心・深水埗欽州街 37K 號 8 樓 80-83 號舖）外賣自取** 設計，採用實網驗證嘅 **v2.1 直塞引擎**，一撳 2 秒內將你揀好嘅單杯／多杯飲品＋餐具設定直接塞入 Eats365 購物車，並**嚴格停喺購物車頁**，由你親手核對、揀優惠券同俾錢（零自動付款）。
 
 > **🚀 已發佈即時使用網址（GitHub Pages）**
-> - **手機控制台（加到 iPhone 主畫面）**：https://treegortw.github.io/ladybobo-order/
-> - **Userscript 一鍵下載／安裝**：https://treegortw.github.io/ladybobo-order/ladybobo-auto-order.user.js
-> - **GitHub 原始碼倉庫**：https://github.com/treegortw/ladybobo-order
+> - **手機控制台（加到 iPhone 主畫面）**：https://treegorxd.github.io/ladybobo-order/
+> - **Userscript 一鍵下載／安裝**：https://treegorxd.github.io/ladybobo-order/ladybobo-auto-order.user.js
+> - **GitHub 原始碼倉庫**：https://github.com/TreeGorXD/ladybobo-order
 
 ---
 
